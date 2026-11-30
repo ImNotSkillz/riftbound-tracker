@@ -52,3 +52,8 @@ create policy own_binder_cards on binder_cards for all to authenticated
 drop policy if exists own_override on cm_override;
 create policy own_override on cm_override for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- New Supabase projects grant nothing on new tables: the logged-in user needs these, RLS still limits rows to their own.
+grant select, insert, update, delete on collection, binders, binder_cards, cm_override to authenticated;
+-- The daily GitHub job pings binders with the public key to keep the free project awake; RLS returns no rows to anon.
+grant select on binders to anon;
