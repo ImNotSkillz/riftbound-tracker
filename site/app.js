@@ -54,17 +54,19 @@ const options = (vals, cur, all) => `<option value="">${all}</option>` + vals.ma
 
 // ---------- views ----------
 function viewSets() {
-  const item = (id, name, sub) => {
+  const item = (id, name, sub, img) => {
     const p = setProgress(state.cards, id, state.coll);
     return `<a class="set ${state.setId === id ? "on" : ""}" href="#/set/${id}">
-      <b>${esc(name)}</b><small>${p.owned}/${p.total}</small><small>${esc(sub)}</small><small>${p.pct}%</small>
-      <span class="bar"><i style="width:${p.pct}%"></i></span></a>`;
+      <span class="set-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}</span>
+      <span class="set-body"><b>${esc(name)}</b><small>${esc(sub)}</small>
+      <small>${p.owned} / ${p.total} carte · ${p.pct}%</small>
+      <span class="bar"><i style="width:${p.pct}%"></i></span></span></a>`;
   };
   const list = state.sets.filter((s) => s.cardCount > 0);
   const soon = state.sets.filter((s) => s.cardCount === 0);
   return `<h1>Quale espansione vuoi vedere?</h1><div class="sets">
-    ${list.map((s) => item(s.id, s.name, `${s.code} · ${new Date(s.publishedOn).toLocaleDateString("it-IT")}`)).join("")}
-    ${item("all", "Tutte le espansioni", "")}</div>
+    ${list.map((s) => item(s.id, s.name, `${s.code} · ${new Date(s.publishedOn).toLocaleDateString("it-IT")}`, s.img)).join("")}
+    ${item("all", "Tutte le espansioni", "Tutte le carte di tutte le espansioni")}</div>
     ${soon.length ? `<h2>In arrivo</h2><div class="list">${soon.map((s) => `<div class="item"><span></span><div>${esc(s.name)}<div class="sub">uscita ${new Date(s.publishedOn).toLocaleDateString("it-IT")} · carte non ancora pubblicate</div></div></div>`).join("")}</div>` : ""}`;
 }
 
@@ -109,7 +111,8 @@ function viewCard(id) {
     <button data-qty="${field}" data-d="-1" aria-label="${label} meno uno">−</button><output>${q[field]}</output>
     <button data-qty="${field}" data-d="1" aria-label="${label} più uno">+</button></div></div>`;
   return `<div class="detail">
-    ${c.img ? `<img src="${esc(c.img)}" alt="${esc(c.name)}">` : ""}
+    ${c.img ? `<button class="zoom-btn" data-zoom="${esc(c.img.replace("_400w", "_in_1000x1000"))}" aria-label="Ingrandisci ${esc(c.name)}">
+      <img src="${esc(c.img)}" alt="${esc(c.name)}"><span class="zoom-hint">🔍 Tocca per ingrandire</span></button>` : ""}
     <div>
       <h1>${esc(c.name)}</h1>
       <div class="meta">${esc(set?.name)} · #${esc(c.number)} · ${esc(c.rarity)} · ${esc(c.type)} · ${esc(c.domain.join(", "))} · ${VARIANT_LABEL[c.variant]}</div>
@@ -226,6 +229,8 @@ function render() {
     location.replace("#/cards"); return;
   }
   document.getElementById("setName").textContent = setLabel();
+  document.getElementById("account").innerHTML = !db ? "" : state.session
+    ? `<a href="#/collection" class="acct">👤</a>` : `<a href="#/collection" class="btn small primary">Accedi</a>`;
   for (const a of document.querySelectorAll(".tabs a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
   const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder };
   $view.innerHTML = (views[route] ?? viewSets)(arg);
@@ -244,10 +249,13 @@ async function run(fn) {
 }
 
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
+  const t = ev.target.closest("[data-zoom],[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
   if (!t) return;
   const cardId = +location.hash.split("/")[2];
-  if (t.dataset.retry != null) { await reloadUserData(); render(); }
+  if (t.dataset.zoom) {
+    const d = document.getElementById("zoom"), img = d.querySelector("img");
+    img.src = t.dataset.zoom; img.alt = t.querySelector("img").alt; d.showModal();
+  } else if (t.dataset.retry != null) { await reloadUserData(); render(); }
   else if (t.dataset.more != null) { state.shown += PAGE; render(); }
   else if (t.dataset.qty) changeQty(cardId, t.dataset.qty, +t.dataset.d);
   else if (t.dataset.override != null) run(() => db.setOverride(cardId, t.dataset.override ? +t.dataset.override : null));
@@ -300,3 +308,6 @@ document.addEventListener("submit", async (ev) => {
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 load().then(() => { if (!location.hash) location.hash = "#/sets"; render(); })
   .catch((e) => { $view.innerHTML = `<p class="empty">Impossibile caricare i dati (${esc(e.message)}).</p>`; });
+
+// Tap anywhere on the enlarged card to close it (Esc also works natively).
+document.getElementById("zoom").addEventListener("click", (e) => e.currentTarget.close());

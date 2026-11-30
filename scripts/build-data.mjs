@@ -10,6 +10,15 @@ const CM = "https://downloads.s3.cardmarket.com/productCatalog";
 export const cmSearchUrl = (name) =>
   `https://www.cardmarket.com/it/Riftbound/Products/Search?searchString=${encodeURIComponent(name)}`;
 
+// Set picture: the booster pack, else any booster/sealed product, else the most valuable card.
+function setImage(products, cards) {
+  const withImg = products.filter((p) => p.img);
+  const pack = withImg.find((p) => /Booster Pack/i.test(p.name)) ?? withImg.find((p) => /Booster/i.test(p.name)) ?? withImg[0];
+  if (pack) return pack.img;
+  const value = (c) => c.tcg.normal?.market ?? c.tcg.foil?.market ?? 0;
+  return [...cards].filter((c) => c.img).sort((x, y) => value(y) - value(x))[0]?.img ?? null;
+}
+
 export function assemble({ groups, tcgByGroup, cmSingles, cmNonsingles, cmPrices }) {
   const priceById = new Map(cmPrices.map((p) => [p.idProduct, p]));
   const cardsBySet = new Map(), products = [], sets = [];
@@ -19,7 +28,8 @@ export function assemble({ groups, tcgByGroup, cmSingles, cmNonsingles, cmPrices
     const d = tcgGroupToData(g, t.products, t.prices);
     cardsBySet.set(g.groupId, d.cards);
     products.push(...d.products);
-    sets.push({ id: g.groupId, code: g.abbreviation, name: g.name, publishedOn: g.publishedOn, cardCount: d.cards.length });
+    sets.push({ id: g.groupId, code: g.abbreviation, name: g.name, publishedOn: g.publishedOn, cardCount: d.cards.length,
+      img: setImage(d.products, d.cards) });
   }
   const expBySet = mapExpansions(cardsBySet, cmSingles);
   // Sets without their own expansion (promos) draw on every expansion no main set claimed.

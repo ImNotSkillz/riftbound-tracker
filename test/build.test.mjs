@@ -43,3 +43,12 @@ test("validate rejects data without TCGplayer prices", () => {
   const sets = Array.from({ length: 6 }, (_, i) => ({ id: i }));
   assert.throws(() => validate({ cards, sets }), /TCGplayer prices/);
 });
+
+test("each set gets an image: booster pack first, otherwise the priciest card", () => {
+  const r = assemble(input());
+  assert.match(r.sets[0].img, /_400w/);
+  assert.equal(r.sets[0].img, r.products.find((p) => p.name === "Origins - Booster Pack").img);
+  const noPack = assemble({ ...input(), tcgByGroup: new Map([[24344, {
+    products: fx.tcgProducts.filter((p) => !/Booster/.test(p.name)), prices: fx.tcgPrices }]]) });
+  assert.match(noPack.sets[0].img, /653098/); // Jinx Signature, the most expensive card
+});
