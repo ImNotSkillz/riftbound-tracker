@@ -70,3 +70,14 @@ test("a card with no image in its own set borrows the same card's image from ano
   assert.equal(c.img, r.cards.find((x) => x.id === 652993).img);
   assert.equal(c.imgFromOther, true);
 });
+
+test("products carry both the lowest offer and the trend/market price", () => {
+  const r = assemble(input());
+  const cm = r.products.find((p) => p.source === "cm" && p.name === "Origins Booster");
+  const pg = fx.cmPrices.find((x) => x.idProduct === 845728);
+  assert.equal(cm.low, pg.low);
+  assert.equal(cm.price, pg.trend);
+  const tcg = r.products.find((p) => p.name === "Origins - Booster Pack");
+  const tp = fx.tcgPrices.find((x) => x.productId === tcg.id);
+  assert.equal(tcg.low, tp.lowPrice);
+});

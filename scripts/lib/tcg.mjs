@@ -32,7 +32,7 @@ export function tcgGroupToData(group, products, prices) {
     const img = p.imageCount === 0 ? null : p.imageUrl?.replace("_200w", "_400w") ?? null; // imageCount 0 → CDN answers 403
     const parsed = parseNumber(ext.Number);
     if (!ext.Number) {
-      out.push({ source: "tcg", setId: group.groupId, name: p.name, img, url: p.url,
+      out.push({ source: "tcg", id: p.productId, setId: group.groupId, name: p.name, img, url: p.url, low: pr.Normal?.lowPrice ?? null,
         price: pr.Normal?.marketPrice ?? pr.Normal?.midPrice ?? null });
       continue;
     }

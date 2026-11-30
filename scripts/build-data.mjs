@@ -54,7 +54,7 @@ export function assemble({ groups, tcgByGroup, cmSingles, cmNonsingles, cmPrices
   const setByExp = new Map([...expBySet].map(([s, e]) => [e, s]));
   for (const p of cmNonsingles) {
     products.push({ source: "cm", setId: setByExp.get(p.idExpansion) ?? null, name: p.name, img: null,
-      url: cmSearchUrl(p.name), price: priceById.get(p.idProduct)?.trend ?? null });
+      url: cmSearchUrl(p.name), price: priceById.get(p.idProduct)?.trend || null, low: priceById.get(p.idProduct)?.low || null });
   }
   const cards = [...cardsBySet.values()].flat();
   const count = (list) => ({

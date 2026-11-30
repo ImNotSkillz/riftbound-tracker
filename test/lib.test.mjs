@@ -80,3 +80,12 @@ test("checkBackup returns only known fields and rejects duplicates and long name
   assert.throws(() => checkBackup({ ...base, collection: [], binders: [{ name: "x".repeat(101), cards: [] }] }));
   assert.throws(() => checkBackup({ ...base, collection: [], binders: [{ name: "x", cards: [{ card_id: 1, foil: false, qty: 1 }, { card_id: 1, foil: false, qty: 2 }] }] }));
 });
+
+test("finishes offers only the printings that exist for a card", async () => {
+  const { finishes } = await import("../site/lib.js");
+  const t = (normal, foil) => ({ tcg: { normal, foil } });
+  assert.deepEqual(finishes(t(null, { market: 2 })), ["qty_foil"]);
+  assert.deepEqual(finishes(t({ market: 1 }, null)), ["qty"]);
+  assert.deepEqual(finishes(t({ market: 1 }, { market: 2 })), ["qty", "qty_foil"]);
+  assert.deepEqual(finishes(t(null, null)), ["qty", "qty_foil"]); // unknown: offer both
+});

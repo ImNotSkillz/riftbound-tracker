@@ -70,3 +70,9 @@ export function checkBackup(o) {
     binders: o.binders.map((b) => ({ name: b.name.trim(), cards: b.cards.map(({ card_id, foil, qty }) => ({ card_id, foil, qty })) })),
   };
 }
+
+// Which copies can exist: TCGplayer lists a Normal and/or Foil printing; with no data, offer both.
+export function finishes(card) {
+  const n = !!card.tcg.normal, f = !!card.tcg.foil;
+  return n && !f ? ["qty"] : f && !n ? ["qty_foil"] : ["qty", "qty_foil"];
+}

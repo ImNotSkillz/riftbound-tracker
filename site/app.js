@@ -1,5 +1,5 @@
 // "?v=__V__" is replaced with the commit id at deploy, so phones never run stale cached files.
-import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows } from "./lib.js?v=__V__";
+import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows, finishes } from "./lib.js?v=__V__";
 import { SUPABASE_URL } from "./config.js?v=__V__";
 
 // db.js is loaded only when Supabase is configured, so the catalog works without it.
@@ -142,10 +142,10 @@ function viewCard(id) {
       <p class="sub-lead">${esc(c.rarity)} · ${esc(c.type)}${cm.status !== "none" && mainEur(c) != null ? ` · <b style="color:var(--text)">${formatEur(mainEur(c))}</b> su Cardmarket` : ""}</p>
       <dl class="info">${info}</dl>
       ${c.text ? `<p class="text">${esc(c.text)}</p>` : ""}
-      ${db ? (state.session ? (!state.userReady ? notReady() : `<div class="panel mine"><h3>Nella mia collezione</h3>${counter("qty", "Normale")}${counter("qty_foil", "Foil")}
+      ${db ? (state.session ? (!state.userReady ? notReady() : `<div class="panel mine"><h3>Nella mia collezione</h3>${myCounters(c, q, counter)}
         <p class="meta">Valore: <b style="color:var(--text)">${formatEur(copyValue(c, q.qty, q.qty_foil, state.overrides))}</b></p>
         ${state.binders.length ? `<div class="row"><select class="search" style="width:auto" id="binderSel" aria-label="Raccoglitore">${state.binders.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
-          <label><input type="checkbox" id="binderFoil"> foil</label><button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}</div>`)
+          ${finishes(c).length > 1 ? `<label><input type="checkbox" id="binderFoil"> foil</label>` : ""}<button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}</div>`)
         : `<div class="panel mine"><a class="btn primary" href="#/collection">Accedi</a> <span class="meta">per aggiungerla alla collezione</span></div>`) : ""}
       <div class="prices">
         <div class="panel pbox"><h3>Cardmarket ${cmFlag(cm)}</h3>
@@ -172,16 +172,28 @@ function viewCard(id) {
       ${next ? `<a class="next" href="#/card/${next.id}"><small>Carta successiva</small><b>${esc(next.name)}</b></a>` : ""}</nav>`;
 }
 
+// Only the printings that exist: a foil-only card gets a single "Copie" counter (stored as foil), and vice versa.
+// A count already saved on the other field stays visible so it can still be corrected.
+function myCounters(c, q, counter) {
+  const fin = finishes(c);
+  if (fin.length > 1) return counter("qty", "Normale") + counter("qty_foil", "Foil");
+  const other = fin[0] === "qty" ? "qty_foil" : "qty";
+  return counter(fin[0], fin[0] === "qty_foil" ? "Copie (esiste solo foil)" : "Copie")
+    + (q[other] ? counter(other, other === "qty_foil" ? "Foil" : "Normale") : "");
+}
+
 function viewProducts() {
   if (state.setId == null) { location.hash = "#/sets"; return ""; }
   const inSet = (p) => state.setId === "all" || p.setId === state.setId;
+  // "Da" = cheapest offer now (what the shop page shows first); trend/market = recent sales average.
   const row = (p, fmt) => `<a class="item" href="${esc(p.url)}" target="_blank" rel="noopener">
     ${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<span></span>`}
-    <div>${esc(p.name)}<div class="sub">${p.source === "cm" ? "Cardmarket" : "TCGplayer"}</div></div>
-    <div class="val">${fmt(p.price)}</div></a>`;
+    <div>${esc(p.name)}<div class="sub">${p.source === "cm" ? `Cardmarket · trend ${formatEur(p.price)}` : `TCGplayer · market ${formatUsd(p.price)}`}</div></div>
+    <div class="val"><small class="meta">da</small> ${fmt(p.low ?? p.price)}</div></a>`;
   const tcg = state.products.filter((p) => p.source === "tcg" && inSet(p));
   const cm = state.products.filter((p) => p.source === "cm" && inSet(p));
   return `<h1>Prodotti · ${esc(setLabel())}</h1>
+    <p class="lead">"Da" è l'offerta più economica del giorno; il trend è la media delle vendite recenti. Prezzi Cardmarket in euro, TCGplayer in dollari (non convertiti).</p>
     <h2>Cardmarket (€)</h2><div class="list">${cm.map((p) => row(p, formatEur)).join("") || `<p class="empty">Nessun prodotto.</p>`}</div>
     <h2>TCGplayer ($)</h2><div class="list">${tcg.map((p) => row(p, formatUsd)).join("") || `<p class="empty">Nessun prodotto.</p>`}</div>`;
 }
@@ -214,9 +226,24 @@ function viewCollection() {
         <div class="val">${formatEur(val(r))}</div></a>`
       : `<div class="item"><span></span><div>Carta non trovata (#${r.cardId})<div class="sub">${r.qty} normali · ${r.qty_foil} foil · non più nel catalogo</div></div><div class="val">—</div></div>`).join("")
       || `<p class="empty">Nessuna carta. Apri una carta e premi + per aggiungerla.</p>`}</div>
-    <h2>Backup</h2><div class="row"><button class="btn" data-export>Esporta</button>
-      <label class="btn">Importa<input type="file" accept="application/json" data-import hidden></label>
-      <button class="btn" data-logout>Esci</button></div>`;
+    <p class="meta" style="margin-top:18px">Backup ed esci: nella pagina <a href="#/profile">Profilo</a>.</p>`;
+}
+
+function viewProfile() {
+  if (!db || !state.session) return viewLogin();
+  if (!state.userReady) return notReady();
+  const rows = collectionRows(state.coll, state.cardsById);
+  const total = rows.reduce((s, r) => s + (r.card ? copyValue(r.card, r.qty, r.qty_foil, state.overrides) : 0), 0);
+  const p = setProgress(state.cards, "all", state.coll);
+  return `<h1>Profilo</h1><p class="lead">${esc(state.session.user?.email)}</p>
+    <div class="stat"><div><b>${formatEur(total)}</b><small>valore collezione</small></div>
+      <div><b>${p.owned}</b><small>carte diverse su ${p.total}</small></div>
+      <div><b>${rows.reduce((s, r) => s + r.qty + r.qty_foil, 0)}</b><small>copie totali</small></div>
+      <div><b>${state.binders.length}</b><small>raccoglitori</small></div></div>
+    <h2>Backup</h2><p class="meta">Scarica ogni tanto una copia della collezione e dei raccoglitori. "Importa" sostituisce tutto con il file scelto.</p>
+    <div class="row"><button class="btn" data-export>Esporta</button>
+      <label class="btn">Importa<input type="file" accept="application/json" data-import hidden></label></div>
+    <h2>Account</h2><button class="btn danger" data-logout>Esci</button>`;
 }
 
 function binderValue(b) {
@@ -238,10 +265,14 @@ function viewBinder(id) {
   if (!state.userReady) return notReady();
   const b = state.binders.find((x) => x.id === id);
   if (!b) return `<p class="empty">Raccoglitore non trovato.</p>`;
-  return `<h1>${esc(b.name)}</h1><div class="stat"><div><b>${formatEur(binderValue(b))}</b><small>valore</small></div></div>
-    <div class="list">${b.cards.map((x) => { const c = state.cardsById.get(x.card_id);
-      return `<div class="item">${c?.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : "<span></span>"}
-        <div><a href="#/card/${x.card_id}">${esc(c?.name ?? `Carta non trovata (#${x.card_id})`)}</a><div class="sub">${x.foil ? "foil" : "normale"}</div></div>
+  const qty = b.cards.reduce((s, x) => s + x.qty, 0);
+  return `<nav class="crumbs"><a href="#/binders">Raccoglitori</a><span>/</span>${esc(b.name)}</nav>
+    <h1>${esc(b.name)}</h1><div class="stat"><div><b>${formatEur(binderValue(b))}</b><small>valore</small></div><div><b>${qty}</b><small>carte</small></div></div>
+    <div class="binder-grid">${b.cards.map((x) => { const c = state.cardsById.get(x.card_id);
+      const val = c ? copyValue(c, x.foil ? 0 : x.qty, x.foil ? x.qty : 0, state.overrides) : 0;
+      return `<div class="bcard"><a class="tile" href="#/card/${x.card_id}">${c ? cardImg(c, true) : `<div class="noimg">Carta non trovata (#${x.card_id})</div>`}
+          ${x.qty > 1 ? `<span class="own">×${x.qty}</span>` : ""}${x.foil ? `<span class="foil-tag">FOIL</span>` : ""}</a>
+        <div class="bmeta"><b>${esc(c?.name ?? "")}</b><span>${formatEur(val)}</span></div>
         <div class="counter"><button data-bq="${x.card_id}" data-foil="${x.foil}" data-d="-1" aria-label="meno uno">−</button><output>${x.qty}</output>
         <button data-bq="${x.card_id}" data-foil="${x.foil}" data-d="1" aria-label="più uno">+</button></div></div>`; }).join("")
       || `<p class="empty">Vuoto. Aggiungi carte dalla loro scheda.</p>`}</div>
@@ -256,9 +287,10 @@ function render() {
     location.replace("#/cards"); return;
   }
   document.getElementById("account").innerHTML = !db ? "" : state.session
-    ? `<a href="#/collection" class="acct">👤</a>` : `<a href="#/collection" class="btn small primary">Accedi</a>`;
+    ? `<a href="#/profile" class="acct" aria-label="Profilo">👤</a>` : `<a href="#/profile" class="btn small primary">Accedi</a>`;
+  document.getElementById("menu").open = false;
   for (const a of document.querySelectorAll(".tabs a, .top-nav a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
-  const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder };
+  const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder, profile: viewProfile };
   $view.innerHTML = (views[route] ?? viewSets)(arg);
 }
 
@@ -286,7 +318,8 @@ document.addEventListener("click", async (ev) => {
   else if (t.dataset.qty) changeQty(cardId, t.dataset.qty, +t.dataset.d);
   else if (t.dataset.override != null) run(() => db.setOverride(cardId, t.dataset.override ? +t.dataset.override : null));
   else if (t.dataset.addbinder != null) {
-    const bid = document.getElementById("binderSel").value, foil = document.getElementById("binderFoil").checked;
+    const fin = finishes(state.cardsById.get(cardId));
+    const bid = document.getElementById("binderSel").value, foil = fin.length > 1 ? document.getElementById("binderFoil").checked : fin[0] === "qty_foil";
     const cur = state.binders.find((b) => b.id === bid)?.cards.find((x) => x.card_id === cardId && x.foil === foil)?.qty ?? 0;
     run(() => db.setBinderCard(bid, cardId, foil, cur + 1)).then(() => toast("Aggiunta al raccoglitore"));
   } else if (t.dataset.bq) {
@@ -335,6 +368,8 @@ document.addEventListener("submit", async (ev) => {
   } else if (ev.target.id === "newBinder") run(() => db.createBinder(fd.get("name").trim()));
 });
 
+// Close the MENU when tapping anywhere else.
+document.addEventListener("click", (e) => { const m = document.getElementById("menu"); if (m.open && !m.contains(e.target)) m.open = false; });
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 load().then(() => { if (!location.hash) location.hash = "#/sets"; render(); })
   .catch((e) => { $view.innerHTML = `<p class="empty">Impossibile caricare i dati (${esc(e.message)}).</p>`; });
@@ -346,8 +381,8 @@ let touching = false, raf = 0;
 function holoSet(x, y) { // x, y in 0..1 across the card
   holo.style.setProperty("--mx", `${x * 100}%`);
   holo.style.setProperty("--my", `${y * 100}%`);
-  holo.style.setProperty("--ry", `${(x - 0.5) * 24}deg`);
-  holo.style.setProperty("--rx", `${(0.5 - y) * 24}deg`);
+  holo.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
+  holo.style.setProperty("--rx", `${(0.5 - y) * 14}deg`);
 }
 function holoIdle() {
   cancelAnimationFrame(raf);
