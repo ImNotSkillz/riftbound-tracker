@@ -225,9 +225,3 @@ dialog#zoom:focus, dialog#zoom:focus-visible { outline: none; }
 .bmeta span { color: var(--muted); white-space: nowrap; }
 .foil-tag { position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px;
   background: linear-gradient(90deg, #ff6b9d, #ffd36b, #6bffb8, #6bc5ff, #b56bff); color: #111; }
-
-/* scanner */
-.scan-cam { position: relative; max-width: 520px; margin: 0 auto; border-radius: 20px; overflow: hidden; background: #000; }
-.scan-cam video { width: 100%; display: block; min-height: 300px; }
-.scan-frame { position: absolute; top: 50%; left: 50%; height: 84%; aspect-ratio: 5 / 7; transform: translate(-50%, -50%);
-  border: 3px solid var(--accent2); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.45); pointer-events: none; }

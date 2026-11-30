@@ -109,29 +109,3 @@ test("checkBackup keeps the wishlist and accepts older backups without one", asy
   assert.throws(() => checkBackup({ ...base, wishlist: [{ card_id: 4 }, { card_id: 4 }] }));
   assert.throws(() => checkBackup({ ...base, wishlist: [{ card_id: "a" }] }));
 });
-
-test("matchScan finds the exact printing from the code and falls back to the name", async () => {
-  const { matchScan } = await import("../site/lib.js");
-  const sets = [{ id: 1, code: "OGN" }, { id: 2, code: "RAD" }];
-  const mk = (id, setId, name, number) => ({ id, setId, name, baseName: name.replace(/ \(.*\)$/, ""), number });
-  const cards = [mk(1, 1, "Jinx, Loose Cannon", "251/298"), mk(2, 1, "Jinx, Loose Cannon (Overnumbered)", "301/298"),
-    mk(3, 1, "Jinx, Loose Cannon (Signature)", "301*/298"), mk(4, 1, "Jinx, Demolitionist (Alternate Art)", "030a/298"),
-    mk(5, 2, "Ekko, Boy Who Shattered Time", "168/167")];
-  // OCR noise: "•" read as "e", spaces around the slash
-  assert.equal(matchScan("LEGEND JINX\nLoose Cannon\nOGN e 301* / 298 Sean Yang", cards, sets)[0].id, 3);
-  assert.equal(matchScan("OGN • 30a/298", cards, sets)[0].id, 4);
-  // code unreadable: the name still finds the card (all versions offered)
-  const byName = matchScan("Boy Who Shattered Tme\nDisempower me", cards, sets).map((c) => c.id);
-  assert.equal(byName[0], 5);
-  assert.deepEqual(matchScan("Loose Cannon", cards, sets).map((c) => c.id).sort(), [1, 2, 3]);
-  assert.deepEqual(matchScan("", cards, sets), []);
-});
-
-test("matchScan tolerates typical OCR slips: * read as %, O read as 0", async () => {
-  const { matchScan } = await import("../site/lib.js");
-  const sets = [{ id: 1, code: "OGN" }];
-  const cards = [{ id: 3, setId: 1, name: "Jinx, Loose Cannon (Signature)", baseName: "Jinx, Loose Cannon", number: "301*/298" },
-    { id: 9, setId: 1, name: "Sett, Kingpin (Alternate Art)", baseName: "Sett, Kingpin", number: "240a/298" }];
-  assert.equal(matchScan("& OGN + 301%/298 + See", cards, sets)[0]?.id, 3);
-  assert.equal(matchScan("0GN + 240a/298 Wild Rift", cards, sets)[0]?.id, 9);
-});
