@@ -11,7 +11,7 @@ const $view = document.getElementById("view");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const CM_SEARCH = (name) => `https://www.cardmarket.com/it/Riftbound/Products/Search?searchString=${encodeURIComponent(name)}`;
 const VARIANT_LABEL = { base: "Base", alt: "Alt art", over: "Overnumbered", sig: "Signature" };
-const PAGE = 150;
+const PAGE = 60; // fewer tiles per page keeps phones responsive
 
 const state = {
   sets: [], cards: [], products: [], report: null, cardsById: new Map(), expName: new Map(),
@@ -85,7 +85,6 @@ function viewCards() {
   const f = state.f;
   const inSet = state.setId === "all" ? state.cards : state.cards.filter((c) => c.setId === state.setId);
   const uniq = (fn) => [...new Set(inSet.flatMap(fn))].filter(Boolean).sort();
-  const list = sortCards(filterCards(state.cards, { ...f, setId: state.setId }, state.coll), f.sort);
   return `<h1>${esc(setLabel())}</h1><input class="search" type="search" placeholder="Cerca per nome…" value="${esc(f.q)}" data-f="q" aria-label="Cerca carta">
     <details class="filters" ${f.rarity || f.type || f.domain || f.variant || f.owned ? "open" : ""}><summary>Filtri e ordinamento</summary>
     <div class="filter-grid">
@@ -97,7 +96,13 @@ function viewCards() {
       <select data-f="owned" aria-label="Possesso"><option value="">Possedute e no</option><option value="yes" ${f.owned === "yes" ? "selected" : ""}>Solo possedute</option><option value="no" ${f.owned === "no" ? "selected" : ""}>Solo mancanti</option></select>
       <select data-f="sort" aria-label="Ordina"><option value="number">Ordina per numero</option><option value="name" ${f.sort === "name" ? "selected" : ""}>Ordina per nome</option><option value="price" ${f.sort === "price" ? "selected" : ""}>Ordina per prezzo</option></select>
     </div></details>
-    <div class="count">${list.length} carte</div>
+    <div id="results">${cardResults()}</div>`;
+}
+
+// Only this part changes while typing, so the search box and filters are never rebuilt.
+function cardResults() {
+  const list = sortCards(filterCards(state.cards, { ...state.f, setId: state.setId }, state.coll), state.f.sort);
+  return `<div class="count">${list.length} carte</div>
     <div class="grid">${list.slice(0, state.shown).map(tile).join("")}</div>
     ${list.length > state.shown ? `<p style="text-align:center"><button class="btn" data-more>Mostra altre</button></p>` : ""}`;
 }
@@ -372,6 +377,7 @@ document.addEventListener("click", async (ev) => {
   } else if (t.dataset.logout != null) { await db.signOut(); state.session = null; state.userReady = false; state.coll = new Map(); state.overrides = new Map(); state.binders = []; state.wishlist = new Map(); render(); }
 });
 
+let searchTimer = 0;
 document.addEventListener("input", (ev) => {
   const f = ev.target.dataset.f;
   if (!f) return;
@@ -380,9 +386,9 @@ document.addEventListener("input", (ev) => {
     localStorage.setItem("set", state.setId); state.shown = PAGE; render(); return;
   }
   state.f[f] = ev.target.value; state.shown = PAGE;
-  if (f === "q") { // re-render keeping focus in the search box
-    const pos = ev.target.selectionStart; render();
-    const s = document.querySelector('[data-f="q"]'); s.focus(); s.setSelectionRange(pos, pos);
+  if (f === "q") { // typing: wait for a short pause, then refresh only the results (keeps the phone keyboard smooth)
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { const r = document.getElementById("results"); if (r) r.innerHTML = cardResults(); }, 220);
   } else render();
 });
 
