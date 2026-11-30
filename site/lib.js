@@ -88,3 +88,32 @@ export function finishes(card) {
   const n = !!card.tcg.normal, f = !!card.tcg.foil;
   return n && !f ? ["qty"] : f && !n ? ["qty_foil"] : ["qty", "qty_foil"];
 }
+
+// ---------- card scanner: match OCR text to catalog cards ----------
+const scanWords = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").match(/[a-z']{3,}/g) ?? [];
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+// The printed code ("OGN • 301*/298") pins the exact printing; the name (big, easier to read) is the fallback.
+export function matchScan(text, cards, sets) {
+  if (!text.trim()) return [];
+  const setByCode = new Map(sets.map((s) => [s.code.toUpperCase(), s.id]));
+  const exact = [];
+  // OCR often reads the signature "*" as % or #, and the letter O as zero.
+  for (const m of text.matchAll(/([A-Z0]{2,4})[^0-9\n]{0,4}?(\d{1,3})([a-z]?)\s*([*%#]?)\s*\/\s*\d{2,3}/g)) {
+    const setId = setByCode.get(m[1].replace(/0/g, "O")), key = m[2].padStart(3, "0") + m[3] + (m[4] ? "*" : "");
+    if (setId != null) exact.push(...cards.filter((c) => c.setId === setId && c.number.split("/")[0] === key && !exact.includes(c)));
+  }
+  const ocr = scanWords(text);
+  const has = (t) => ocr.some((w) => w === t || (t.length >= 4 && lev(w, t) <= 1));
+  const byName = cards.map((c) => {
+    const tokens = scanWords(c.baseName);
+    return { c, score: tokens.length ? tokens.filter(has).length / tokens.length : 0 };
+  }).filter((x) => x.score >= 0.6 && !exact.includes(x.c)).sort((a, b) => b.score - a.score || a.c.id - b.c.id).map((x) => x.c);
+  return [...exact, ...byName].slice(0, 8);
+}

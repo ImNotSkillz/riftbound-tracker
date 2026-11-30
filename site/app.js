@@ -1,5 +1,5 @@
 // "?v=__V__" is replaced with the commit id at deploy, so phones never run stale cached files.
-import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows, finishes, binderAvailable } from "./lib.js?v=__V__";
+import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows, finishes, binderAvailable, matchScan } from "./lib.js?v=__V__";
 import { SUPABASE_URL } from "./config.js?v=__V__";
 
 // db.js is loaded only when Supabase is configured, so the catalog works without it.
@@ -15,7 +15,7 @@ const PAGE = 150;
 
 const state = {
   sets: [], cards: [], products: [], report: null, cardsById: new Map(), expName: new Map(),
-  coll: new Map(), overrides: new Map(), binders: [], wishlist: new Map(), session: null, userReady: false,
+  coll: new Map(), overrides: new Map(), binders: [], wishlist: new Map(), scan: {}, session: null, userReady: false,
   setId: localStorage.getItem("set") ?? null,
   f: { q: "", rarity: "", type: "", domain: "", variant: "", owned: "", sort: "number" }, shown: PAGE,
 };
@@ -86,7 +86,7 @@ function viewCards() {
   const inSet = state.setId === "all" ? state.cards : state.cards.filter((c) => c.setId === state.setId);
   const uniq = (fn) => [...new Set(inSet.flatMap(fn))].filter(Boolean).sort();
   const list = sortCards(filterCards(state.cards, { ...f, setId: state.setId }, state.coll), f.sort);
-  return `<h1>${esc(setLabel())}</h1><input class="search" type="search" placeholder="Cerca per nome…" value="${esc(f.q)}" data-f="q" aria-label="Cerca carta">
+  return `<div class="row" style="justify-content:space-between"><h1>${esc(setLabel())}</h1><a class="btn" href="#/scan">📷 Scansiona</a></div><input class="search" type="search" placeholder="Cerca per nome…" value="${esc(f.q)}" data-f="q" aria-label="Cerca carta">
     <details class="filters" ${f.rarity || f.type || f.domain || f.variant || f.owned ? "open" : ""}><summary>Filtri e ordinamento</summary>
     <div class="filter-grid">
       <select data-f="set" aria-label="Espansione"><option value="all">Tutte le espansioni</option>${state.sets.filter((s) => s.cardCount).map((s) => `<option value="${s.id}" ${s.id === state.setId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
@@ -322,8 +322,9 @@ function render() {
     ? `<a href="#/profile" class="acct" aria-label="Profilo">👤</a>` : `<a href="#/profile" class="btn small primary">Accedi</a>`;
   document.getElementById("menu").open = false;
   for (const a of document.querySelectorAll(".tabs a, .top-nav a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
-  const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder, profile: viewProfile, wishlist: viewWishlist };
+  const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder, profile: viewProfile, wishlist: viewWishlist, scan: viewScan };
   $view.innerHTML = (views[route] ?? viewSets)(arg);
+  if (route === "scan") scanMount(); else scanStop();
 }
 
 // ---------- actions ----------
@@ -339,9 +340,16 @@ async function run(fn) {
 }
 
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-wish],[data-unwish],[data-zoom],[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
+  const t = ev.target.closest("[data-scan],[data-rescan],[data-scanadd],[data-wish],[data-unwish],[data-zoom],[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
   if (!t) return;
   const cardId = +location.hash.split("/")[2];
+  if (t.dataset.scan != null) { scanCapture(); return; }
+  if (t.dataset.rescan != null) { state.scan = {}; render(); return; }
+  if (t.dataset.scanadd) {
+    const c = state.cardsById.get(+t.dataset.scanadd);
+    state.scan = {}; changeQty(c.id, t.dataset.field, 1); toast("Aggiunta: " + c.name);
+    return;
+  }
   if (t.dataset.zoom) {
     const d = document.getElementById("zoom"), img = d.querySelector("img");
     img.src = t.dataset.zoom; img.alt = t.getAttribute("aria-label"); d.showModal(); holoIdle();
@@ -400,6 +408,8 @@ document.addEventListener("submit", async (ev) => {
   if (ev.target.id === "login") {
     try { state.session = await db.signIn(fd.get("email"), fd.get("password")); await reloadUserData(); render(); }
     catch (e) { toast("Accesso non riuscito: " + e.message); }
+  } else if (ev.target.id === "scanManual") {
+    state.scan = { results: matchScan(`${fd.get("set")} • ${fd.get("num").trim()}/999`, state.cards, state.sets), text: "" }; render();
   } else if (ev.target.id === "newBinder") run(() => db.createBinder(fd.get("name").trim()));
 });
 
@@ -438,3 +448,71 @@ holo.addEventListener("pointerup", () => (touching = false));
 // Tap outside the card closes it (Esc also works natively).
 zoom.addEventListener("click", (e) => { if (!holo.contains(e.target)) zoom.close(); });
 zoom.addEventListener("close", () => cancelAnimationFrame(raf));
+
+// ---------- card scanner (OCR in the browser with Tesseract.js) ----------
+// shortcut: OCR of name + printed code, accuracy depends on light/camera; upgrade to image matching if too unreliable.
+let scanStream = null, ocrWorker = null;
+async function loadOcr() {
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) await new Promise((ok, ko) => document.head.appendChild(Object.assign(document.createElement("script"),
+    { src: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", onload: ok, onerror: () => ko(new Error("OCR non scaricato")) })));
+  return (ocrWorker = await window.Tesseract.createWorker("eng"));
+}
+async function scanMount() {
+  const v = document.getElementById("scanVideo");
+  if (!v) return;
+  try {
+    scanStream ??= await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false });
+    v.srcObject = scanStream;
+  } catch (e) { document.getElementById("scanStatus").textContent = "Fotocamera non disponibile: " + e.message; }
+  loadOcr().catch(() => {}); // start the ~5 MB download while the user frames the card
+}
+function scanStop() { scanStream?.getTracks().forEach((t) => t.stop()); scanStream = null; }
+
+function crop(v, frame, x, y, w, h, scale) { // x,y,w,h as fractions of the framed card
+  const vr = v.getBoundingClientRect(), fr = frame.getBoundingClientRect(), s = v.videoWidth / vr.width;
+  const fx = (fr.left - vr.left) * s, fy = (fr.top - vr.top) * s, fw = fr.width * s, fh = fr.height * s;
+  const c = document.createElement("canvas");
+  c.width = Math.round(fw * w * scale); c.height = Math.round(fh * h * scale);
+  const g = c.getContext("2d");
+  g.filter = "grayscale(1) contrast(1.6)";
+  g.drawImage(v, fx + fw * x, fy + fh * y, fw * w, fh * h, 0, 0, c.width, c.height);
+  return c;
+}
+
+async function scanCapture() {
+  const v = document.getElementById("scanVideo"), frame = document.querySelector(".scan-frame");
+  if (!v?.videoWidth) return toast("Fotocamera non pronta");
+  state.scan = { busy: true }; document.getElementById("scanStatus").textContent = "Lettura in corso…";
+  document.querySelector("[data-scan]").disabled = true;
+  try {
+    const w = await loadOcr();
+    const whole = crop(v, frame, 0, 0, 1, 1, 1000 / (frame.getBoundingClientRect().width * v.videoWidth / v.getBoundingClientRect().width));
+    const code = crop(v, frame, 0, 0.9, 0.65, 0.1, 3); // bottom-left strip with "OGN • 301*/298"
+    const text = (await w.recognize(code)).data.text + "\n" + (await w.recognize(whole)).data.text;
+    state.scan = { results: matchScan(text, state.cards, state.sets), text };
+  } catch (e) { state.scan = {}; toast("Scansione non riuscita: " + e.message); }
+  render();
+}
+
+function viewScan() {
+  const s = state.scan ?? {};
+  const manual = `<form class="row" id="scanManual" style="margin-top:14px"><select class="search" style="width:auto" name="set" aria-label="Espansione">
+      ${state.sets.filter((x) => x.cardCount).map((x) => `<option value="${esc(x.code)}" ${x.id === state.setId ? "selected" : ""}>${esc(x.code)}</option>`).join("")}</select>
+    <input class="search" style="flex:1;min-width:120px" name="num" placeholder="Numero, es. 301*" required aria-label="Numero carta"><button class="btn">Cerca</button></form>`;
+  if (s.results) {
+    const add = (c) => !state.session ? `<a class="btn small primary" href="#/profile">Accedi per aggiungere</a>`
+      : finishes(c).map((f) => `<button class="btn small ${f === "qty" ? "primary" : ""}" data-scanadd="${c.id}" data-field="${f}">+1 ${finishes(c).length > 1 ? (f === "qty" ? "Normale" : "Foil") : ""}</button>`).join("");
+    return `<h1>Risultato</h1>
+      ${s.results.length ? `<div class="binder-grid">${s.results.map((c) => `<div class="bcard"><a class="tile" href="#/card/${c.id}">${cardImg(c, true)}</a>
+        <div class="bmeta"><b>${esc(c.name)}</b><span>${esc(state.sets.find((x) => x.id === c.setId)?.code)} ${esc(c.number)}</span></div>
+        <div class="row">${add(c)}</div></div>`).join("")}</div>`
+        : `<p class="empty">Nessuna carta riconosciuta. Riprova con più luce, oppure cerca il numero qui sotto.</p>`}
+      <p style="margin-top:18px"><button class="btn primary" data-rescan>📷 Scansiona un'altra</button></p>${manual}
+      <details style="margin-top:14px"><summary class="meta">Testo letto (per capire cosa non va)</summary><pre class="text">${esc(s.text ?? "")}</pre></details>`;
+  }
+  return `<h1>Scanner</h1><p class="lead">Metti la carta dentro la cornice, ben illuminata e dritta, poi premi Scansiona.</p>
+    <div class="scan-cam"><video id="scanVideo" playsinline muted autoplay></video><div class="scan-frame"></div></div>
+    <p style="text-align:center;margin:14px 0 4px"><button class="btn primary" data-scan ${s.busy ? "disabled" : ""}>📷 Scansiona</button></p>
+    <p class="meta" id="scanStatus" style="text-align:center">${s.busy ? "Lettura in corso…" : "La prima volta scarica il lettore (circa 5 MB)."}</p>${manual}`;
+}
