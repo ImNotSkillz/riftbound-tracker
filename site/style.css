@@ -301,3 +301,7 @@ a.set:hover { border-color: var(--accent); box-shadow: 0 18px 40px rgba(0,0,0,.6
 .flag.check { background: rgba(200,170,110,.15); color: var(--accent2); border-radius: 2px; }
 .acct { border-color: var(--gold-dark); }
 form.login h1 { text-align: center; }
+/* grid items must be allowed to shrink, or a long one-line name widens its whole column (and the card image) */
+.grid > *, .binder-grid > *, .bmeta b { min-width: 0; }
+.bcard { grid-template-columns: minmax(0, 1fr); }
+.bmeta { min-width: 0; }
