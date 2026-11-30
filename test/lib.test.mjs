@@ -59,3 +59,14 @@ test("sortCards by price puts most expensive first and missing prices last", () 
   assert.deepEqual(sortCards(cards, "price").map((c) => c.id), [3, 1, 2]);
   assert.deepEqual(sortCards(cards, "number").map((c) => c.id), [1, 2, 3]);
 });
+
+test("checkBackup accepts a valid backup and rejects malformed ones", async () => {
+  const { checkBackup } = await import("../site/lib.js");
+  const good = { app: "riftbound-tracker", version: 1, collection: [{ card_id: 5, qty: 1, qty_foil: 0 }],
+    overrides: [{ card_id: 5, cm_id: 9 }], binders: [{ name: "Wishlist", cards: [{ card_id: 5, foil: false, qty: 2 }] }] };
+  assert.doesNotThrow(() => checkBackup(good));
+  assert.throws(() => checkBackup({}));
+  assert.throws(() => checkBackup({ ...good, collection: [{ card_id: 5, qty: -1, qty_foil: 0 }] }));
+  assert.throws(() => checkBackup({ ...good, binders: [{ name: " ", cards: [] }] }));
+  assert.throws(() => checkBackup({ ...good, binders: [{ name: "x", cards: [{ card_id: 5, foil: "no", qty: 1 }] }] }));
+});
