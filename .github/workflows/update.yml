@@ -23,8 +23,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm test
@@ -38,8 +38,8 @@ jobs:
           curl -fsS "$SUPABASE_URL/rest/v1/binders?select=id&limit=1" -H "apikey: $SUPABASE_ANON_KEY" -o /dev/null
       - name: Stamp version so browsers fetch fresh files
         run: sed -i "s/__V__/${GITHUB_SHA::8}/g" site/index.html site/app.js site/db.js
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
