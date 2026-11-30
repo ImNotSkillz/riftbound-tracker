@@ -1,0 +1,10 @@
+{
+  "name": "riftbound-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build-data": "node scripts/build-data.mjs",
+    "serve": "npx --yes serve site"
+  }
+}

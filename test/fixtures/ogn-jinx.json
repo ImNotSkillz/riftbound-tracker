@@ -1,0 +1,1225 @@
+{
+ "group": {
+  "groupId": 24344,
+  "name": "Origins",
+  "abbreviation": "OGN",
+  "publishedOn": "2025-10-31T00:00:00"
+ },
+ "tcgProducts": [
+  {
+   "productId": 635366,
+   "name": "Origins - Booster Pack",
+   "cleanName": "Origins Booster Pack",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/635366_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/635366/riftbound-league-of-legends-trading-card-game-origins-origins-booster-pack",
+   "modifiedOn": "2025-10-31T04:10:11.627",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": "2025-10-31T00:00:00",
+    "note": null
+   },
+   "extendedData": []
+  },
+  {
+   "productId": 652802,
+   "name": "Jinx, Demolitionist",
+   "cleanName": "Jinx Demolitionist",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/652802_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/652802/riftbound-league-of-legends-trading-card-game-origins-jinx-demolitionist",
+   "modifiedOn": "2026-08-13T13:32:09.87",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Rare"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "030/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "[ACCELERATE] <em>(You may pay 1 Fury as an additional cost to have me enter ready.)</em><br>\n[ASSAULT 2] <em>(+2 Might while I'm an attacker.)</em><br>\nWhen you play me, discard 2."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "3"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "1"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "4"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Champion Unit"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx;Zaun"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Fury"
+    },
+    {
+     "name": "Flavor Text",
+     "displayName": "Flavor Text",
+     "value": "<em>\"I really need a new gun. But don't tell my other guns.\"</em>"
+    }
+   ]
+  },
+  {
+   "productId": 652803,
+   "name": "Jinx, Demolitionist (Alternate Art)",
+   "cleanName": "Jinx Demolitionist Alternate Art",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/652803_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/652803/riftbound-league-of-legends-trading-card-game-origins-jinx-demolitionist-alternate-art",
+   "modifiedOn": "2026-08-13T13:32:10.267",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Showcase"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "030a/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "[ACCELERATE] <em>(You may pay 1 Fury as an additional cost to have me enter ready.)</em><br>\n[ASSAULT 2] <em>(+2 Might while I'm an attacker.)</em><br>\nWhen you play me, discard 2."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "3"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "1"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "4"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Champion Unit"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx;Zaun"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Fury"
+    },
+    {
+     "name": "Flavor Text",
+     "displayName": "Flavor Text",
+     "value": "<em>\"I really need a new gun. But don't tell my other guns.\"</em>"
+    }
+   ]
+  },
+  {
+   "productId": 652993,
+   "name": "Jinx, Rebel",
+   "cleanName": "Jinx Rebel",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/652993_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/652993/riftbound-league-of-legends-trading-card-game-origins-jinx-rebel",
+   "modifiedOn": "2026-08-13T13:32:31.583",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Epic"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "202/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "When you discard one or more cards, ready me and give me +1 Might this turn."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "5"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "1"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "5"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Champion Unit"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx;Zaun"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Chaos"
+    },
+    {
+     "name": "Flavor Text",
+     "displayName": "Flavor Text",
+     "value": "<em>\"Rules are made to be broken. Like buildings! Or people!\"</em>"
+    }
+   ]
+  },
+  {
+   "productId": 652994,
+   "name": "Jinx, Rebel (Alternate Art)",
+   "cleanName": "Jinx Rebel Alternate Art",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/652994_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/652994/riftbound-league-of-legends-trading-card-game-origins-jinx-rebel-alternate-art",
+   "modifiedOn": "2026-08-13T13:32:31.693",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Showcase"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "202a/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "When you discard one or more cards, ready me and give me +1 Might this turn."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "5"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "1"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "5"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Champion Unit"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx;Zaun"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Chaos"
+    },
+    {
+     "name": "Flavor Text",
+     "displayName": "Flavor Text",
+     "value": "<em>\"Rules are made to be broken. Like buildings! Or people!\"</em>"
+    }
+   ]
+  },
+  {
+   "productId": 653049,
+   "name": "Jinx, Loose Cannon",
+   "cleanName": "Jinx Loose Cannon",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/653049_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/653049/riftbound-league-of-legends-trading-card-game-origins-jinx-loose-cannon",
+   "modifiedOn": "2026-08-13T13:32:39.163",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Rare"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "251/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "At start of your Beginning Phase, draw 1 if you have 1 or fewer cards in your hand."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "0"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "0"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "0"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Legend"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Fury;Chaos"
+    }
+   ]
+  },
+  {
+   "productId": 653097,
+   "name": "Jinx, Loose Cannon (Overnumbered)",
+   "cleanName": "Jinx Loose Cannon Overnumbered",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/653097_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/653097/riftbound-league-of-legends-trading-card-game-origins-jinx-loose-cannon-overnumbered",
+   "modifiedOn": "2026-08-13T13:32:46.15",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Showcase"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "301/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "At start of your Beginning Phase, draw 1 if you have 1 or fewer cards in your hand."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "0"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "0"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "0"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Legend"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Fury;Chaos"
+    }
+   ]
+  },
+  {
+   "productId": 653098,
+   "name": "Jinx, Loose Cannon (Signature)",
+   "cleanName": "Jinx Loose Cannon Signature",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/653098_200w.jpg",
+   "categoryId": 89,
+   "groupId": 24344,
+   "url": "https://www.tcgplayer.com/product/653098/riftbound-league-of-legends-trading-card-game-origins-jinx-loose-cannon-signature",
+   "modifiedOn": "2026-08-13T13:32:46.4",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Showcase"
+    },
+    {
+     "name": "Number",
+     "displayName": "Number",
+     "value": "301*/298"
+    },
+    {
+     "name": "Description",
+     "displayName": "Description",
+     "value": "At start of your Beginning Phase, draw 1 if you have 1 or fewer cards in your hand."
+    },
+    {
+     "name": "Energy Cost",
+     "displayName": "Energy Cost",
+     "value": "0"
+    },
+    {
+     "name": "Power Cost",
+     "displayName": "Power Cost",
+     "value": "0"
+    },
+    {
+     "name": "Might",
+     "displayName": "Might",
+     "value": "0"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Legend"
+    },
+    {
+     "name": "Tag",
+     "displayName": "Tag",
+     "value": "Jinx"
+    },
+    {
+     "name": "Domain",
+     "displayName": "Domain",
+     "value": "Fury;Chaos"
+    }
+   ]
+  }
+ ],
+ "tcgPrices": [
+  {
+   "productId": 635366,
+   "lowPrice": 6,
+   "midPrice": 11.25,
+   "highPrice": 15,
+   "marketPrice": 10.55,
+   "directLowPrice": null,
+   "subTypeName": "Normal"
+  },
+  {
+   "productId": 652802,
+   "lowPrice": 0.1,
+   "midPrice": 0.3,
+   "highPrice": 10,
+   "marketPrice": 0.23,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  },
+  {
+   "productId": 652803,
+   "lowPrice": 0.52,
+   "midPrice": 3,
+   "highPrice": 100,
+   "marketPrice": 1.69,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  },
+  {
+   "productId": 652993,
+   "lowPrice": 1.5,
+   "midPrice": 2.5,
+   "highPrice": 20,
+   "marketPrice": 1.86,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  },
+  {
+   "productId": 652994,
+   "lowPrice": 1.28,
+   "midPrice": 2.75,
+   "highPrice": 65,
+   "marketPrice": 2.32,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  },
+  {
+   "productId": 653049,
+   "lowPrice": 0.1,
+   "midPrice": 0.32,
+   "highPrice": 15,
+   "marketPrice": 0.25,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  },
+  {
+   "productId": 653097,
+   "lowPrice": 78,
+   "midPrice": 95.28,
+   "highPrice": 749.99,
+   "marketPrice": 85.86,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  },
+  {
+   "productId": 653098,
+   "lowPrice": 1100,
+   "midPrice": 2268.78,
+   "highPrice": 3499.99,
+   "marketPrice": 1510.25,
+   "directLowPrice": null,
+   "subTypeName": "Foil"
+  }
+ ],
+ "cmSingles": [
+  {
+   "idProduct": 847146,
+   "name": "Jinx, Demolitionist",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453654,
+   "dateAdded": "2025-09-08 09:28:01"
+  },
+  {
+   "idProduct": 847147,
+   "name": "Jinx, Demolitionist",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453654,
+   "dateAdded": "2025-09-08 09:28:26"
+  },
+  {
+   "idProduct": 847371,
+   "name": "Jinx, Rebel",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453826,
+   "dateAdded": "2025-09-08 11:18:55"
+  },
+  {
+   "idProduct": 847372,
+   "name": "Jinx, Rebel",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453826,
+   "dateAdded": "2025-09-08 11:19:11"
+  },
+  {
+   "idProduct": 847451,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453875,
+   "dateAdded": "2025-09-08 11:51:50"
+  },
+  {
+   "idProduct": 847503,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453875,
+   "dateAdded": "2025-09-08 12:13:22"
+  },
+  {
+   "idProduct": 847504,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6286,
+   "idMetacard": 453875,
+   "dateAdded": "2025-09-08 12:14:05"
+  },
+  {
+   "idProduct": 855680,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6322,
+   "idMetacard": 453875,
+   "dateAdded": "2025-10-28 17:53:24"
+  },
+  {
+   "idProduct": 856008,
+   "name": "Jinx, Rebel",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6322,
+   "idMetacard": 453826,
+   "dateAdded": "2025-10-30 10:48:37"
+  },
+  {
+   "idProduct": 858991,
+   "name": "Jinx, Rebel",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6322,
+   "idMetacard": 453826,
+   "dateAdded": "2025-11-13 10:22:38"
+  },
+  {
+   "idProduct": 871239,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6480,
+   "idMetacard": 453875,
+   "dateAdded": "2026-02-03 16:43:09"
+  },
+  {
+   "idProduct": 898122,
+   "name": "Jinx, Demolitionist",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6587,
+   "idMetacard": 453654,
+   "dateAdded": "2026-07-20 15:24:39"
+  },
+  {
+   "idProduct": 900480,
+   "name": "Jinx, Demolitionist",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6322,
+   "idMetacard": 453654,
+   "dateAdded": "2026-07-31 12:03:05"
+  },
+  {
+   "idProduct": 922500,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6947,
+   "idMetacard": 453875,
+   "dateAdded": "2026-11-06 18:12:52"
+  },
+  {
+   "idProduct": 922557,
+   "name": "Jinx, Loose Cannon",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6947,
+   "idMetacard": 453875,
+   "dateAdded": "2026-11-06 19:45:47"
+  },
+  {
+   "idProduct": 925846,
+   "name": "Jinx, Demolitionist",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6480,
+   "idMetacard": 453654,
+   "dateAdded": "2026-11-24 11:54:32"
+  },
+  {
+   "idProduct": 925891,
+   "name": "Jinx, Rebel",
+   "idCategory": 1655,
+   "categoryName": "Riftbound Single",
+   "idExpansion": 6480,
+   "idMetacard": 453826,
+   "dateAdded": "2026-11-24 12:17:56"
+  }
+ ],
+ "cmNonsingles": [
+  {
+   "idProduct": 845721,
+   "name": "Origins Booster Box",
+   "idCategory": 1657,
+   "categoryName": "Riftbound Display",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-08-28 14:25:13"
+  },
+  {
+   "idProduct": 845728,
+   "name": "Origins Booster",
+   "idCategory": 1656,
+   "categoryName": "Riftbound Booster",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-08-28 16:25:41"
+  },
+  {
+   "idProduct": 847069,
+   "name": "Origins Sleeved Booster",
+   "idCategory": 1656,
+   "categoryName": "Riftbound Booster",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-09-05 13:54:44"
+  },
+  {
+   "idProduct": 848377,
+   "name": "Origins Case (6x Booster Box)",
+   "idCategory": 1657,
+   "categoryName": "Riftbound Display",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-09-12 09:43:13"
+  },
+  {
+   "idProduct": 862272,
+   "name": "Origins Booster Box (Chinese, Slim)",
+   "idCategory": 1657,
+   "categoryName": "Riftbound Display",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-12-09 11:01:58"
+  },
+  {
+   "idProduct": 862274,
+   "name": "Origins Booster Box (Chinese, Jumbo)",
+   "idCategory": 1657,
+   "categoryName": "Riftbound Display",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-12-09 11:03:57"
+  },
+  {
+   "idProduct": 862351,
+   "name": "Origins Booster (Chinese, Slim)",
+   "idCategory": 1656,
+   "categoryName": "Riftbound Booster",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-12-09 14:52:07"
+  },
+  {
+   "idProduct": 862354,
+   "name": "Origins Booster (Chinese, Jumbo)",
+   "idCategory": 1656,
+   "categoryName": "Riftbound Booster",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2025-12-09 14:56:19"
+  },
+  {
+   "idProduct": 887712,
+   "name": "Origins Booster Box (French)",
+   "idCategory": 1657,
+   "categoryName": "Riftbound Display",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2026-05-15 16:50:03"
+  },
+  {
+   "idProduct": 887713,
+   "name": "Origins Booster (French)",
+   "idCategory": 1656,
+   "categoryName": "Riftbound Booster",
+   "idExpansion": 6286,
+   "idMetacard": 0,
+   "dateAdded": "2026-05-15 17:04:38"
+  }
+ ],
+ "cmPrices": [
+  {
+   "idProduct": 845721,
+   "idCategory": 1657,
+   "avg": 183.85,
+   "low": 64.97,
+   "trend": 160.59,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 845728,
+   "idCategory": 1656,
+   "avg": 7.44,
+   "low": 4.99,
+   "trend": 8.21,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 847069,
+   "idCategory": 1656,
+   "avg": 18.14,
+   "low": 9.99,
+   "trend": 27.92,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 847146,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 0.02,
+   "trend": 0.22,
+   "avg1": 0.21,
+   "avg7": 0.17,
+   "avg30": 0.23,
+   "avg-foil": 0.19,
+   "low-foil": 0.02,
+   "trend-foil": 0.22,
+   "avg1-foil": 0.46,
+   "avg7-foil": 0.18,
+   "avg30-foil": 0.19
+  },
+  {
+   "idProduct": 847147,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 0.98,
+   "trend": 2.64,
+   "avg1": 1.4,
+   "avg7": 4,
+   "avg30": 4.12,
+   "avg-foil": 3.52,
+   "low-foil": 0.98,
+   "trend-foil": 3.06,
+   "avg1-foil": 2.99,
+   "avg7-foil": 2.81,
+   "avg30-foil": 3.44
+  },
+  {
+   "idProduct": 847371,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 0.7,
+   "trend": 3.34,
+   "avg1": 3.99,
+   "avg7": 3.24,
+   "avg30": 3.22,
+   "avg-foil": 2.49,
+   "low-foil": 0.7,
+   "trend-foil": 2.42,
+   "avg1-foil": 2.16,
+   "avg7-foil": 2.37,
+   "avg30-foil": 2.39
+  },
+  {
+   "idProduct": 847372,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 1,
+   "trend": 3.23,
+   "avg1": 3.48,
+   "avg7": 3.4,
+   "avg30": 3.28,
+   "avg-foil": 3.44,
+   "low-foil": 1,
+   "trend-foil": 2.97,
+   "avg1-foil": 3.07,
+   "avg7-foil": 3.17,
+   "avg30-foil": 3.32
+  },
+  {
+   "idProduct": 847451,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 0.02,
+   "trend": 0.22,
+   "avg1": 0.15,
+   "avg7": 0.23,
+   "avg30": 0.21,
+   "avg-foil": 0.2,
+   "low-foil": 0.02,
+   "trend-foil": 0.17,
+   "avg1-foil": 0.08,
+   "avg7-foil": 0.15,
+   "avg30-foil": 0.2
+  },
+  {
+   "idProduct": 847503,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 26.9,
+   "trend": 44.99,
+   "avg1": 44.99,
+   "avg7": 44.99,
+   "avg30": 44.99,
+   "avg-foil": 91.97,
+   "low-foil": 26.9,
+   "trend-foil": 91.86,
+   "avg1-foil": 99.99,
+   "avg7-foil": 96,
+   "avg30-foil": 91.56
+  },
+  {
+   "idProduct": 847504,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 300,
+   "trend": 564.01,
+   "avg1": 575,
+   "avg7": 630.83,
+   "avg30": 630.83,
+   "avg-foil": 1373.33,
+   "low-foil": 300,
+   "trend-foil": 1909.19,
+   "avg1-foil": 1300,
+   "avg7-foil": 1982,
+   "avg30-foil": 1460.54
+  },
+  {
+   "idProduct": 848377,
+   "idCategory": 1657,
+   "avg": 1124.48,
+   "low": 750,
+   "trend": 1099.51,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 855680,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 18.94,
+   "trend": 65,
+   "avg1": 65,
+   "avg7": 65,
+   "avg30": 65,
+   "avg-foil": 49.09,
+   "low-foil": 18.94,
+   "trend-foil": 52.36,
+   "avg1-foil": 46.51,
+   "avg7-foil": 44.75,
+   "avg30-foil": 62.5
+  },
+  {
+   "idProduct": 856008,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 10,
+   "trend": 71.64,
+   "avg1": 50,
+   "avg7": 60.68,
+   "avg30": 57.29,
+   "avg-foil": 45.93,
+   "low-foil": 10,
+   "trend-foil": 52.12,
+   "avg1-foil": 37.85,
+   "avg7-foil": 43.95,
+   "avg30-foil": 44.46
+  },
+  {
+   "idProduct": 858991,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 175,
+   "trend": 0,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": 193.16,
+   "low-foil": 175,
+   "trend-foil": 144.51,
+   "avg1-foil": 250,
+   "avg7-foil": 227.11,
+   "avg30-foil": 289.05
+  },
+  {
+   "idProduct": 862272,
+   "idCategory": 1657,
+   "avg": 38.48,
+   "low": 34,
+   "trend": 40.09,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 862274,
+   "idCategory": 1657,
+   "avg": 71.71,
+   "low": 64.95,
+   "trend": 70.87,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 862351,
+   "idCategory": 1656,
+   "avg": 2.06,
+   "low": 1.95,
+   "trend": 2.54,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 862354,
+   "idCategory": 1656,
+   "avg": 3.99,
+   "low": 3.98,
+   "trend": 5.08,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 871239,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 990,
+   "trend": 0,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": 1500,
+   "low-foil": 990,
+   "trend-foil": 1476.05,
+   "avg1-foil": 1500,
+   "avg7-foil": 1054.75,
+   "avg30-foil": 664.28
+  },
+  {
+   "idProduct": 887712,
+   "idCategory": 1657,
+   "avg": null,
+   "low": null,
+   "trend": 102.14,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 887713,
+   "idCategory": 1656,
+   "avg": null,
+   "low": null,
+   "trend": 5.5,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 898122,
+   "idCategory": 1655,
+   "avg": null,
+   "low": 73.99,
+   "trend": 148.99,
+   "avg1": 148.99,
+   "avg7": 137,
+   "avg30": 137,
+   "avg-foil": 86.08,
+   "low-foil": 73.99,
+   "trend-foil": 83.81,
+   "avg1-foil": 105,
+   "avg7-foil": 84.56,
+   "avg30-foil": 93.98
+  },
+  {
+   "idProduct": 900480,
+   "idCategory": 1655,
+   "avg": 31.56,
+   "low": 24,
+   "trend": 14.19,
+   "avg1": 24.38,
+   "avg7": 29.11,
+   "avg30": 39.5,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 922500,
+   "idCategory": 1655,
+   "avg": null,
+   "low": null,
+   "trend": null,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null
+  },
+  {
+   "idProduct": 922557,
+   "idCategory": 1655,
+   "avg": null,
+   "low": null,
+   "trend": null,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null
+  },
+  {
+   "idProduct": 925846,
+   "idCategory": 1655,
+   "avg": 59.99,
+   "low": 159.99,
+   "trend": 59.99,
+   "avg1": 59.99,
+   "avg7": 59.99,
+   "avg30": 59.99,
+   "avg-foil": null,
+   "low-foil": null,
+   "trend-foil": 0,
+   "avg1-foil": null,
+   "avg7-foil": null,
+   "avg30-foil": null
+  },
+  {
+   "idProduct": 925891,
+   "idCategory": 1655,
+   "avg": null,
+   "low": null,
+   "trend": null,
+   "avg1": null,
+   "avg7": null,
+   "avg30": null
+  }
+ ]
+}
