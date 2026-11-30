@@ -1,7 +1,7 @@
 // Supabase access: auth, collection, binders, Cardmarket overrides, backup. Every function throws on error.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-import { checkBackup } from "./lib.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=__V__";
+import { checkBackup } from "./lib.js?v=__V__";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };

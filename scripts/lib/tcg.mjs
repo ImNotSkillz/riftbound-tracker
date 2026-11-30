@@ -29,7 +29,7 @@ export function tcgGroupToData(group, products, prices) {
   for (const p of products) {
     const ext = Object.fromEntries((p.extendedData ?? []).map((e) => [e.name, e.value]));
     const pr = byId.get(p.productId) ?? {};
-    const img = p.imageUrl?.replace("_200w", "_400w") ?? null;
+    const img = p.imageCount === 0 ? null : p.imageUrl?.replace("_200w", "_400w") ?? null; // imageCount 0 → CDN answers 403
     const parsed = parseNumber(ext.Number);
     if (!ext.Number) {
       out.push({ source: "tcg", setId: group.groupId, name: p.name, img, url: p.url,
@@ -47,5 +47,16 @@ export function tcgGroupToData(group, products, prices) {
       tcg: { normal: price(pr.Normal) ?? null, foil: price(pr.Foil) ?? null },
     });
   }
+  fillMissingImages(cards);
   return { cards, products: out };
+}
+
+// TCGplayer has no picture for some printings (often signatures and tokens): show another version of the same card.
+function fillMissingImages(cards) {
+  for (const c of cards) {
+    if (c.img) continue;
+    const order = c.variant === "sig" ? ["over", "alt", "base"] : ["base", "alt", "over", "sig"];
+    const sib = order.map((v) => cards.find((o) => o.img && o.variant === v && o.baseName === c.baseName)).find(Boolean);
+    if (sib) { c.img = sib.img; c.imgFromOther = true; }
+  }
 }

@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { fetchJson } from "./lib/fetch.mjs";
-import { tcgGroupToData } from "./lib/tcg.mjs";
+import { tcgGroupToData, normalizeName, VARIANT_RANK } from "./lib/tcg.mjs";
 import { mapExpansions, attachCardmarket } from "./lib/cardmarket.mjs";
 
 const TCG = "https://tcgcsv.com/tcgplayer/89";
@@ -31,6 +31,15 @@ export function assemble({ groups, tcgByGroup, cmSingles, cmNonsingles, cmPrices
     sets.push({ id: g.groupId, code: g.abbreviation, name: g.name, publishedOn: g.publishedOn, cardCount: d.cards.length,
       img: setImage(d.products, d.cards) });
   }
+  // Still no picture (promos, serial-numbered prints): use the same card from another set, base version first.
+  const plain = (n) => normalizeName(n.replace(/\s*\([^()]*\)/g, ""));
+  const all = [...cardsBySet.values()].flat();
+  const withImg = new Map();
+  for (const c of [...all].sort((x, y) => VARIANT_RANK[x.variant] - VARIANT_RANK[y.variant])) {
+    if (c.img && !c.imgFromOther && !withImg.has(plain(c.name))) withImg.set(plain(c.name), c.img);
+  }
+  for (const c of all) if (!c.img && withImg.has(plain(c.name))) { c.img = withImg.get(plain(c.name)); c.imgFromOther = true; }
+
   const expBySet = mapExpansions(cardsBySet, cmSingles);
   // Sets without their own expansion (promos) draw on every expansion no main set claimed.
   const used = new Set(expBySet.values());

@@ -38,3 +38,18 @@ test("tcgGroupToData splits cards and products with prices", () => {
   assert.ok(cards.every((c) => !c.img.includes("_200w")));
   assert.ok(!sig.text.includes("<"));
 });
+
+test("cards without a TCGplayer image borrow another version's image", () => {
+  const products = fx.tcgProducts.map((p) => (p.productId === 653098 ? { ...p, imageCount: 0 } : p));
+  const { cards } = tcgGroupToData(fx.group, products, fx.tcgPrices);
+  const sig = cards.find((c) => c.id === 653098);
+  assert.equal(sig.img, cards.find((c) => c.id === 653097).img); // overnumbered shares the signature art
+  assert.equal(sig.imgFromOther, true);
+  assert.equal(cards.find((c) => c.id === 653097).imgFromOther, undefined);
+});
+
+test("a card with no image and no sibling gets img null", () => {
+  const products = fx.tcgProducts.filter((p) => p.productId === 652993).map((p) => ({ ...p, imageCount: 0 }));
+  const { cards } = tcgGroupToData(fx.group, products, fx.tcgPrices);
+  assert.equal(cards[0].img, null);
+});

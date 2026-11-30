@@ -52,3 +52,14 @@ test("each set gets an image: booster pack first, otherwise the priciest card", 
     products: fx.tcgProducts.filter((p) => !/Booster/.test(p.name)), prices: fx.tcgPrices }]]) });
   assert.match(noPack.sets[0].img, /653098/); // Jinx Signature, the most expensive card
 });
+
+test("a card with no image in its own set borrows the same card's image from another set", () => {
+  const promo = { groupId: 1, name: "Promo", abbreviation: "PRM", publishedOn: "2025-01-01T00:00:00" };
+  const src = fx.tcgProducts.find((p) => p.productId === 652993);
+  const promoCard = { ...src, productId: 1, groupId: 1, name: "Jinx, Rebel (Promo) (Serial Numbered)", imageCount: 0 };
+  const r = assemble({ ...input(), groups: [fx.group, promo],
+    tcgByGroup: new Map([[24344, { products: fx.tcgProducts, prices: fx.tcgPrices }], [1, { products: [promoCard], prices: [] }]]) });
+  const c = r.cards.find((x) => x.id === 1);
+  assert.equal(c.img, r.cards.find((x) => x.id === 652993).img);
+  assert.equal(c.imgFromOther, true);
+});

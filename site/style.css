@@ -113,3 +113,8 @@ dialog#zoom { border: 0; padding: 0; background: transparent; max-width: 100vw; 
 dialog#zoom::backdrop { background: rgba(0,0,0,.88); }
 dialog#zoom img { display: block; max-width: 96vw; max-height: 88vh; border-radius: 14px; margin: auto; }
 dialog#zoom p { text-align: center; color: var(--muted); margin: 10px 0 0; }
+.set-pick::after { content: none; }
+.set-pick { letter-spacing: .06em; }
+.noimg { width: 100%; aspect-ratio: 5 / 7; border-radius: 6px; background: linear-gradient(160deg, #1f2735, #141923); border: 1px solid var(--line);
+  display: grid; place-items: center; padding: 8px; text-align: center; font-size: 12px; color: var(--muted); }
+.detail > .noimg { max-width: 360px; justify-self: center; font-size: 16px; }

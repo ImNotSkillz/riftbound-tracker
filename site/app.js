@@ -1,10 +1,11 @@
-import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows } from "./lib.js";
-import { SUPABASE_URL } from "./config.js";
+// "?v=__V__" is replaced with the commit id at deploy, so phones never run stale cached files.
+import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows } from "./lib.js?v=__V__";
+import { SUPABASE_URL } from "./config.js?v=__V__";
 
 // db.js is loaded only when Supabase is configured, so the catalog works without it.
 // If esm.sh or Supabase is unreachable the catalog must still work, so failures fall back to no db.
 let db = null;
-if (SUPABASE_URL) try { db = await import("./db.js"); } catch (e) { console.error(e); }
+if (SUPABASE_URL) try { db = await import("./db.js?v=__V__"); } catch (e) { console.error(e); }
 
 const $view = document.getElementById("view");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -26,7 +27,7 @@ function toast(msg) {
 }
 
 async function load() {
-  const get = (n) => fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); });
+  const get = (n) => fetch(`data/${n}.json?v=__V__`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); });
   [state.sets, state.cards, state.products, state.report] = await Promise.all(["sets", "cards", "products", "report"].map(get));
   state.cardsById = new Map(state.cards.map((c) => [c.id, c]));
   const code = new Map(state.sets.map((s) => [s.code, s.name]));
@@ -79,6 +80,7 @@ function viewCards() {
   return `<input class="search" type="search" placeholder="Cerca per nome…" value="${esc(f.q)}" data-f="q" aria-label="Cerca carta">
     <details class="filters" ${f.rarity || f.type || f.domain || f.variant || f.owned ? "open" : ""}><summary>Filtri e ordinamento</summary>
     <div class="filter-grid">
+      <select data-f="set" aria-label="Espansione"><option value="all">Tutte le espansioni</option>${state.sets.filter((s) => s.cardCount).map((s) => `<option value="${s.id}" ${s.id === state.setId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
       <select data-f="rarity" aria-label="Rarità">${options(uniq((c) => c.rarity), f.rarity, "Tutte le rarità")}</select>
       <select data-f="type" aria-label="Tipo">${options(uniq((c) => c.type), f.type, "Tutti i tipi")}</select>
       <select data-f="domain" aria-label="Dominio">${options(uniq((c) => c.domain), f.domain, "Tutti i domini")}</select>
@@ -91,11 +93,17 @@ function viewCards() {
     ${list.length > state.shown ? `<p style="text-align:center"><button class="btn" data-more>Mostra altre</button></p>` : ""}`;
 }
 
+// Missing or broken pictures become a card-shaped box with the card's name.
+const NOIMG = `const d=document.createElement('div');d.className='noimg';d.textContent=this.alt;this.replaceWith(d)`;
+const cardImg = (c, lazy) => c.img
+  ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" ${lazy ? `loading="lazy"` : ""} onerror="${NOIMG}">`
+  : `<div class="noimg">${esc(c.name)}</div>`;
+
 function tile(c) {
   const q = qtyOf(c.id), n = q.qty + q.qty_foil;
   const cm = effectiveCm(c, state.overrides);
   return `<a class="tile ${n ? "" : db && state.session ? "missing" : ""}" href="#/card/${c.id}">
-    ${c.img ? `<img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy">` : `<div class="noimg"></div>`}
+    ${cardImg(c, true)}
     ${n ? `<span class="own">×${n}</span>` : ""}
     <div class="name">${esc(c.name)}</div>
     <div class="price">${formatEur(mainEur(c))}${cmFlag(cm)}</div></a>`;
@@ -112,7 +120,8 @@ function viewCard(id) {
     <button data-qty="${field}" data-d="1" aria-label="${label} più uno">+</button></div></div>`;
   return `<div class="detail">
     ${c.img ? `<button class="zoom-btn" data-zoom="${esc(c.img.replace("_400w", "_in_1000x1000"))}" aria-label="Ingrandisci ${esc(c.name)}">
-      <img src="${esc(c.img)}" alt="${esc(c.name)}"><span class="zoom-hint">🔍 Tocca per ingrandire</span></button>` : ""}
+      ${cardImg(c)}<span class="zoom-hint">🔍 Tocca per ingrandire</span></button>
+      ${c.imgFromOther ? `<p class="meta" style="text-align:center">Immagine di un'altra versione: TCGplayer non ha la foto di questa.</p>` : ""}` : cardImg(c)}
     <div>
       <h1>${esc(c.name)}</h1>
       <div class="meta">${esc(set?.name)} · #${esc(c.number)} · ${esc(c.rarity)} · ${esc(c.type)} · ${esc(c.domain.join(", "))} · ${VARIANT_LABEL[c.variant]}</div>
@@ -183,7 +192,7 @@ function viewCollection() {
       <div><b>${p.pct}%</b><small>${p.owned} di ${p.total} carte</small></div>
       <div><b>${rows.reduce((s, r) => s + r.qty + r.qty_foil, 0)}</b><small>copie</small></div></div>
     <div class="list">${rows.map((r) => r.card ? `<a class="item" href="#/card/${r.cardId}">
-        <img src="${esc(r.card.img)}" alt="" loading="lazy"><div>${esc(r.card.name)}<div class="sub">${r.qty} normali · ${r.qty_foil} foil</div></div>
+        ${r.card.img ? `<img src="${esc(r.card.img)}" alt="" loading="lazy">` : "<span></span>"}<div>${esc(r.card.name)}<div class="sub">${r.qty} normali · ${r.qty_foil} foil</div></div>
         <div class="val">${formatEur(val(r))}</div></a>`
       : `<div class="item"><span></span><div>Carta non trovata (#${r.cardId})<div class="sub">${r.qty} normali · ${r.qty_foil} foil · non più nel catalogo</div></div><div class="val">—</div></div>`).join("")
       || `<p class="empty">Nessuna carta. Apri una carta e premi + per aggiungerla.</p>`}</div>
@@ -213,7 +222,7 @@ function viewBinder(id) {
   if (!b) return `<p class="empty">Raccoglitore non trovato.</p>`;
   return `<h1>${esc(b.name)}</h1><div class="stat"><div><b>${formatEur(binderValue(b))}</b><small>valore</small></div></div>
     <div class="list">${b.cards.map((x) => { const c = state.cardsById.get(x.card_id);
-      return `<div class="item">${c ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : "<span></span>"}
+      return `<div class="item">${c?.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : "<span></span>"}
         <div><a href="#/card/${x.card_id}">${esc(c?.name ?? `Carta non trovata (#${x.card_id})`)}</a><div class="sub">${x.foil ? "foil" : "normale"}</div></div>
         <div class="counter"><button data-bq="${x.card_id}" data-foil="${x.foil}" data-d="-1" aria-label="meno uno">−</button><output>${x.qty}</output>
         <button data-bq="${x.card_id}" data-foil="${x.foil}" data-d="1" aria-label="più uno">+</button></div></div>`; }).join("")
@@ -228,7 +237,6 @@ function render() {
     state.setId = arg === "all" ? "all" : +arg; localStorage.setItem("set", state.setId); state.shown = PAGE;
     location.replace("#/cards"); return;
   }
-  document.getElementById("setName").textContent = setLabel();
   document.getElementById("account").innerHTML = !db ? "" : state.session
     ? `<a href="#/collection" class="acct">👤</a>` : `<a href="#/collection" class="btn small primary">Accedi</a>`;
   for (const a of document.querySelectorAll(".tabs a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
@@ -254,7 +262,7 @@ document.addEventListener("click", async (ev) => {
   const cardId = +location.hash.split("/")[2];
   if (t.dataset.zoom) {
     const d = document.getElementById("zoom"), img = d.querySelector("img");
-    img.src = t.dataset.zoom; img.alt = t.querySelector("img").alt; d.showModal();
+    img.src = t.dataset.zoom; img.alt = t.getAttribute("aria-label"); d.showModal();
   } else if (t.dataset.retry != null) { await reloadUserData(); render(); }
   else if (t.dataset.more != null) { state.shown += PAGE; render(); }
   else if (t.dataset.qty) changeQty(cardId, t.dataset.qty, +t.dataset.d);
@@ -281,6 +289,10 @@ document.addEventListener("click", async (ev) => {
 document.addEventListener("input", (ev) => {
   const f = ev.target.dataset.f;
   if (!f) return;
+  if (f === "set") { // the expansion filter is the same choice as the MENU
+    state.setId = ev.target.value === "all" ? "all" : +ev.target.value;
+    localStorage.setItem("set", state.setId); state.shown = PAGE; render(); return;
+  }
   state.f[f] = ev.target.value; state.shown = PAGE;
   if (f === "q") { // re-render keeping focus in the search box
     const pos = ev.target.selectionStart; render();
