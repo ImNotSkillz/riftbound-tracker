@@ -3,24 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1117">
+  <meta name="theme-color" content="#070b14">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Riftbound Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
   <header class="top">
     <a href="#/sets" class="set-pick">☰ MENU</a>
+    <nav class="top-nav" aria-label="Sezioni">
+      <a href="#/cards" data-tab="cards">Carte</a>
+      <a href="#/collection" data-tab="collection">Collezione</a>
+      <a href="#/binders" data-tab="binders">Raccoglitori</a>
+      <a href="#/products" data-tab="products">Prodotti</a>
+    </nav>
     <span class="top-right"><span class="updated" id="updated"></span><span id="account"></span></span>
   </header>
   <main id="view" aria-live="polite"><p class="empty">Caricamento…</p></main>
-  <dialog id="zoom" aria-label="Carta ingrandita"><img alt=""><p>Tocca per chiudere</p></dialog>
+  <dialog id="zoom" aria-label="Carta ingrandita">
+    <div class="holo-wrap"><div class="holo"><img alt=""><div class="shine"></div><div class="glare"></div></div>
+    <p>Muovi il dito o il mouse sulla carta · tocca fuori per chiudere</p></div>
+  </dialog>
   <div id="toast" role="status" hidden></div>
   <nav class="tabs" aria-label="Sezioni">
-    <a href="#/cards" data-tab="cards">Carte</a>
-    <a href="#/collection" data-tab="collection">Collezione</a>
-    <a href="#/binders" data-tab="binders">Raccoglitori</a>
-    <a href="#/products" data-tab="products">Prodotti</a>
+    <a href="#/cards" data-tab="cards"><i>🃏</i>Carte</a>
+    <a href="#/collection" data-tab="collection"><i>⭐</i>Collezione</a>
+    <a href="#/binders" data-tab="binders"><i>📒</i>Raccoglitori</a>
+    <a href="#/products" data-tab="products"><i>📦</i>Prodotti</a>
   </nav>
   <script type="module" src="app.js?v=__V__"></script>
 </body>

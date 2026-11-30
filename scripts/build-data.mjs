@@ -10,13 +10,16 @@ const CM = "https://downloads.s3.cardmarket.com/productCatalog";
 export const cmSearchUrl = (name) =>
   `https://www.cardmarket.com/it/Riftbound/Products/Search?searchString=${encodeURIComponent(name)}`;
 
-// Set picture: the booster pack, else any booster/sealed product, else the most valuable card.
+// Set picture: the booster pack art; sets without packs use the most valuable card's art
+// (bundle photos on white backgrounds look poor when zoomed). imgKind tells the UI how much to zoom.
 function setImage(products, cards) {
-  const withImg = products.filter((p) => p.img);
-  const pack = withImg.find((p) => /Booster Pack/i.test(p.name)) ?? withImg.find((p) => /Booster/i.test(p.name)) ?? withImg[0];
-  if (pack) return pack.img;
+  const pack = products.find((p) => p.img && /Booster Pack/i.test(p.name));
+  if (pack) return { img: pack.img, imgKind: "pack" };
   const value = (c) => c.tcg.normal?.market ?? c.tcg.foil?.market ?? 0;
-  return [...cards].filter((c) => c.img).sort((x, y) => value(y) - value(x))[0]?.img ?? null;
+  const best = [...cards].filter((c) => c.img).sort((x, y) => value(y) - value(x))[0];
+  if (best) return { img: best.img, imgKind: "card" };
+  const any = products.find((p) => p.img);
+  return { img: any?.img ?? null, imgKind: "product" };
 }
 
 export function assemble({ groups, tcgByGroup, cmSingles, cmNonsingles, cmPrices }) {
@@ -29,7 +32,7 @@ export function assemble({ groups, tcgByGroup, cmSingles, cmNonsingles, cmPrices
     cardsBySet.set(g.groupId, d.cards);
     products.push(...d.products);
     sets.push({ id: g.groupId, code: g.abbreviation, name: g.name, publishedOn: g.publishedOn, cardCount: d.cards.length,
-      img: setImage(d.products, d.cards) });
+      ...setImage(d.products, d.cards) });
   }
   // Still no picture (promos, serial-numbered prints): use the same card from another set, base version first.
   const plain = (n) => normalizeName(n.replace(/\s*\([^()]*\)/g, ""));

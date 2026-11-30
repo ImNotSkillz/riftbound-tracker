@@ -48,9 +48,16 @@ test("each set gets an image: booster pack first, otherwise the priciest card", 
   const r = assemble(input());
   assert.match(r.sets[0].img, /_400w/);
   assert.equal(r.sets[0].img, r.products.find((p) => p.name === "Origins - Booster Pack").img);
+  assert.equal(r.sets[0].imgKind, "pack");
   const noPack = assemble({ ...input(), tcgByGroup: new Map([[24344, {
     products: fx.tcgProducts.filter((p) => !/Booster/.test(p.name)), prices: fx.tcgPrices }]]) });
   assert.match(noPack.sets[0].img, /653098/); // Jinx Signature, the most expensive card
+  assert.equal(noPack.sets[0].imgKind, "card");
+  // a sealed bundle photo (not a booster pack) loses to card art
+  const bundleOnly = assemble({ ...input(), tcgByGroup: new Map([[24344, {
+    products: fx.tcgProducts.filter((p) => !/Booster/.test(p.name)).concat({ ...fx.tcgProducts.find((p) => /Booster Pack/.test(p.name)), productId: 5, name: "Origins - Gift Bundle" }),
+    prices: fx.tcgPrices }]]) });
+  assert.equal(bundleOnly.sets[0].imgKind, "card");
 });
 
 test("a card with no image in its own set borrows the same card's image from another set", () => {

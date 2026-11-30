@@ -55,20 +55,29 @@ const options = (vals, cur, all) => `<option value="">${all}</option>` + vals.ma
 
 // ---------- views ----------
 function viewSets() {
-  const item = (id, name, sub, img) => {
-    const p = setProgress(state.cards, id, state.coll);
-    return `<a class="set ${state.setId === id ? "on" : ""}" href="#/set/${id}">
-      <span class="set-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}</span>
-      <span class="set-body"><b>${esc(name)}</b><small>${esc(sub)}</small>
-      <small>${p.owned} / ${p.total} carte · ${p.pct}%</small>
-      <span class="bar"><i style="width:${p.pct}%"></i></span></span></a>`;
+  const now = Date.now(), DAY = 864e5;
+  const date = (d) => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const big = (img) => img?.replace("_400w", "_in_1000x1000");
+  const tile = (s) => {
+    const pub = new Date(s.publishedOn).getTime(), soon = pub > now || !s.cardCount;
+    const tag = soon ? `<span class="tag soon">IN ARRIVO</span>` : now - pub < 60 * DAY ? `<span class="tag new">NUOVA</span>` : `<span class="tag">${esc(s.code)}</span>`;
+    const p = setProgress(state.cards, s.id, state.coll);
+    const inner = `<span class="set-banner">${s.img ? `<img class="${esc(s.imgKind)}" src="${esc(big(s.img))}" alt="" loading="lazy">` : ""}</span>${tag}
+      <span class="set-body"><b>${esc(s.name)}</b><span class="code">${esc(s.code)}</span>
+      <span class="set-foot"><span class="n">${soon && !s.cardCount ? "—" : s.cardCount}<small>carte</small></span><span class="d">${date(s.publishedOn)}</span></span>
+      ${state.session && s.cardCount ? `<span class="bar" title="${p.owned} di ${p.total}"><i style="width:${p.pct}%"></i></span>` : ""}</span>`;
+    return s.cardCount ? `<a class="set ${state.setId === s.id ? "on" : ""}" href="#/set/${s.id}">${inner}</a>` : `<div class="set">${inner}</div>`;
   };
-  const list = state.sets.filter((s) => s.cardCount > 0);
-  const soon = state.sets.filter((s) => s.cardCount === 0);
-  return `<h1>Quale espansione vuoi vedere?</h1><div class="sets">
-    ${list.map((s) => item(s.id, s.name, `${s.code} · ${new Date(s.publishedOn).toLocaleDateString("it-IT")}`, s.img)).join("")}
-    ${item("all", "Tutte le espansioni", "Tutte le carte di tutte le espansioni")}</div>
-    ${soon.length ? `<h2>In arrivo</h2><div class="list">${soon.map((s) => `<div class="item"><span></span><div>${esc(s.name)}<div class="sub">uscita ${new Date(s.publishedOn).toLocaleDateString("it-IT")} · carte non ancora pubblicate</div></div></div>`).join("")}</div>` : ""}`;
+  const list = state.sets.filter((s) => s.cardCount > 0), soonList = state.sets.filter((s) => !s.cardCount);
+  return `<h1>Tutte le espansioni di Riftbound, <span class="hl">una per una.</span></h1>
+    <p class="lead">Scegli un'espansione per vedere le sue carte con i prezzi di Cardmarket e TCGplayer, aggiornati ogni giorno.</p>
+    <div class="stats"><div><b>${list.length}</b>espansioni</div><div><b>${state.cards.length.toLocaleString("it-IT")}</b>carte</div>
+      <div><b>${state.report.ok.toLocaleString("it-IT")}</b>prezzi Cardmarket abbinati</div></div>
+    <div class="sets">${list.map(tile).join("")}
+      <a class="set ${state.setId === "all" ? "on" : ""}" href="#/set/all"><span class="set-banner"><span class="all">ALL</span></span>
+        <span class="set-body"><b>Tutte le espansioni</b><span class="code">Ogni carta di Riftbound</span>
+        <span class="set-foot"><span class="n">${state.cards.length}<small>carte</small></span></span></span></a></div>
+    ${soonList.length ? `<h2>In arrivo</h2><div class="sets">${soonList.map(tile).join("")}</div>` : ""}`;
 }
 
 function viewCards() {
@@ -77,7 +86,7 @@ function viewCards() {
   const inSet = state.setId === "all" ? state.cards : state.cards.filter((c) => c.setId === state.setId);
   const uniq = (fn) => [...new Set(inSet.flatMap(fn))].filter(Boolean).sort();
   const list = sortCards(filterCards(state.cards, { ...f, setId: state.setId }, state.coll), f.sort);
-  return `<input class="search" type="search" placeholder="Cerca per nome…" value="${esc(f.q)}" data-f="q" aria-label="Cerca carta">
+  return `<h1>${esc(setLabel())}</h1><input class="search" type="search" placeholder="Cerca per nome…" value="${esc(f.q)}" data-f="q" aria-label="Cerca carta">
     <details class="filters" ${f.rarity || f.type || f.domain || f.variant || f.owned ? "open" : ""}><summary>Filtri e ordinamento</summary>
     <div class="filter-grid">
       <select data-f="set" aria-label="Espansione"><option value="all">Tutte le espansioni</option>${state.sets.filter((s) => s.cardCount).map((s) => `<option value="${s.id}" ${s.id === state.setId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
@@ -115,34 +124,41 @@ function viewCard(id) {
   const cm = effectiveCm(c, state.overrides), q = qtyOf(c.id);
   const set = state.sets.find((s) => s.id === c.setId);
   const tcgRow = (label, p) => p ? `<dt>${label} market</dt><dd>${formatUsd(p.market)}</dd><dt>${label} minimo</dt><dd>${formatUsd(p.low)}</dd>` : "";
-  const counter = (field, label) => `<div class="row"><span style="width:70px">${label}</span><div class="counter">
+  const counter = (field, label) => `<div class="counter-row"><span>${label}</span><div class="counter">
     <button data-qty="${field}" data-d="-1" aria-label="${label} meno uno">−</button><output>${q[field]}</output>
     <button data-qty="${field}" data-d="1" aria-label="${label} più uno">+</button></div></div>`;
-  return `<div class="detail">
+  const siblings = sortCards(state.cards.filter((x) => x.setId === c.setId), "number");
+  const at = siblings.findIndex((x) => x.id === c.id), prev = siblings[at - 1], next = siblings[at + 1];
+  const info = [["Numero", `${set?.code ?? ""} ${c.number}`], ["Rarità", c.rarity], ["Tipo", c.type], ["Dominio", c.domain.join(", ")],
+    ["Versione", VARIANT_LABEL[c.variant]], ["Espansione", set?.name], ["Uscita", set && new Date(set.publishedOn).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })]]
+    .filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+  return `<nav class="crumbs"><a href="#/sets">Espansioni</a><span>/</span><a href="#/set/${c.setId}">${esc(set?.name)}</a><span>/</span>${esc(c.name)}</nav>
+    <div class="detail"><div class="pic">
     ${c.img ? `<button class="zoom-btn" data-zoom="${esc(c.img.replace("_400w", "_in_1000x1000"))}" aria-label="Ingrandisci ${esc(c.name)}">
-      ${cardImg(c)}<span class="zoom-hint">🔍 Tocca per ingrandire</span></button>
-      ${c.imgFromOther ? `<p class="meta" style="text-align:center">Immagine di un'altra versione: TCGplayer non ha la foto di questa.</p>` : ""}` : cardImg(c)}
-    <div>
-      <h1>${esc(c.name)}</h1>
-      <div class="meta">${esc(set?.name)} · #${esc(c.number)} · ${esc(c.rarity)} · ${esc(c.type)} · ${esc(c.domain.join(", "))} · ${VARIANT_LABEL[c.variant]}</div>
+      ${cardImg(c)}<span class="zoom-hint">✨ Tocca per ingrandire</span></button>
+      ${c.imgFromOther ? `<p class="meta">Immagine di un'altra versione: TCGplayer non ha la foto di questa.</p>` : ""}` : cardImg(c)}
+    </div><div>
+      <h1>${esc(c.name)}<small>${esc(set?.code)} ${esc(c.number)}</small></h1>
+      <p class="sub-lead">${esc(c.rarity)} · ${esc(c.type)}${cm.status !== "none" && mainEur(c) != null ? ` · <b style="color:var(--text)">${formatEur(mainEur(c))}</b> su Cardmarket` : ""}</p>
+      <dl class="info">${info}</dl>
       ${c.text ? `<p class="text">${esc(c.text)}</p>` : ""}
-      ${db ? (state.session ? (!state.userReady ? notReady() : `<h2>Nella mia collezione</h2>${counter("qty", "Normale")}${counter("qty_foil", "Foil")}
-        <p class="meta">Valore: ${formatEur(copyValue(c, q.qty, q.qty_foil, state.overrides))}</p>
-        ${state.binders.length ? `<div class="row"><select id="binderSel" aria-label="Raccoglitore">${state.binders.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
-          <label><input type="checkbox" id="binderFoil"> foil</label><button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}`)
-        : `<p class="meta"><a href="#/collection">Accedi</a> per aggiungerla alla collezione.</p>`) : ""}
-      <h2>Prezzi</h2><div class="prices">
-        <div class="pbox"><h3>Cardmarket ${cmFlag(cm)}</h3>
-          ${cm.status === "none" ? `<p class="meta">Non disponibile su Cardmarket.</p>` : `<dl>
+      ${db ? (state.session ? (!state.userReady ? notReady() : `<div class="panel mine"><h3>Nella mia collezione</h3>${counter("qty", "Normale")}${counter("qty_foil", "Foil")}
+        <p class="meta">Valore: <b style="color:var(--text)">${formatEur(copyValue(c, q.qty, q.qty_foil, state.overrides))}</b></p>
+        ${state.binders.length ? `<div class="row"><select class="search" style="width:auto" id="binderSel" aria-label="Raccoglitore">${state.binders.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+          <label><input type="checkbox" id="binderFoil"> foil</label><button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}</div>`)
+        : `<div class="panel mine"><a class="btn primary" href="#/collection">Accedi</a> <span class="meta">per aggiungerla alla collezione</span></div>`) : ""}
+      <div class="prices">
+        <div class="panel pbox"><h3>Cardmarket ${cmFlag(cm)}</h3>
+          ${cm.status === "none" ? `<p class="meta">Non disponibile su Cardmarket.</p>` : `<p class="big-price">${formatEur(mainEur(c))}</p><dl>
             <dt>Trend</dt><dd>${formatEur(cm.trend)}</dd><dt>Minimo</dt><dd>${formatEur(cm.low)}</dd>
             <dt>Media 30 gg</dt><dd>${formatEur(cm.avg30)}</dd><dt>Trend foil</dt><dd>${formatEur(cm.trendFoil)}</dd>
             <dt>Minimo foil</dt><dd>${formatEur(cm.lowFoil)}</dd></dl>`}
           ${cm.overridden ? `<p class="warn" style="color:var(--ok)">Versione scelta da te.</p>` : ""}
           ${cm.status === "check" ? `<p class="warn">${cm.id ? "Non siamo sicuri che sia la versione giusta: controlla qui sotto." : "Ci sono più versioni con questo nome: scegli quella giusta qui sotto."}</p>` : ""}
-          <p><a class="btn primary" href="${CM_SEARCH(c.baseName)}" target="_blank" rel="noopener">Compra su Cardmarket</a></p></div>
-        <div class="pbox"><h3>TCGplayer (USA)</h3>
-          ${c.tcg.normal || c.tcg.foil ? `<dl>${tcgRow("Normale", c.tcg.normal)}${tcgRow("Foil", c.tcg.foil)}</dl>` : `<p class="meta">Nessun prezzo.</p>`}
-          <p><a class="btn" href="${esc(c.tcgUrl)}" target="_blank" rel="noopener">Compra su TCGplayer</a></p></div>
+          <a class="btn primary" href="${CM_SEARCH(c.baseName)}" target="_blank" rel="noopener">Compra su Cardmarket ↗</a></div>
+        <div class="panel pbox"><h3>TCGplayer (USA)</h3>
+          ${c.tcg.normal || c.tcg.foil ? `<p class="big-price">${formatUsd(c.tcg.normal?.market ?? c.tcg.foil?.market)}</p><dl>${tcgRow("Normale", c.tcg.normal)}${tcgRow("Foil", c.tcg.foil)}</dl>` : `<p class="meta">Nessun prezzo.</p>`}
+          <a class="btn light" href="${esc(c.tcgUrl)}" target="_blank" rel="noopener">Compra su TCGplayer ↗</a></div>
       </div>
       ${c.cm.alternatives.length ? `<h2>Versione Cardmarket sbagliata?</h2>
         <p class="meta">Prodotti Cardmarket con lo stesso nome: confronta i prezzi con quelli che vedi su Cardmarket e scegli quello giusto${db && state.session && state.userReady ? "" : " (serve l'accesso)"}.</p>
@@ -151,7 +167,9 @@ function viewCard(id) {
           <small>${formatEur(a.trend)} · foil ${formatEur(a.trendFoil)}</small></span>
           ${db && state.session && state.userReady ? (a.id === cm.id ? `<small>in uso</small>` : `<button class="btn" data-override="${a.id}">Usa questa</button>`) : ""}</div>`).join("")}
           ${state.overrides.has(c.id) ? `<button class="btn" data-override="">Torna alla scelta automatica</button>` : ""}</div>` : ""}
-    </div></div>`;
+    </div></div>
+    <nav class="pager">${prev ? `<a href="#/card/${prev.id}"><small>Carta precedente</small><b>${esc(prev.name)}</b></a>` : ""}
+      ${next ? `<a class="next" href="#/card/${next.id}"><small>Carta successiva</small><b>${esc(next.name)}</b></a>` : ""}</nav>`;
 }
 
 function viewProducts() {
@@ -239,7 +257,7 @@ function render() {
   }
   document.getElementById("account").innerHTML = !db ? "" : state.session
     ? `<a href="#/collection" class="acct">👤</a>` : `<a href="#/collection" class="btn small primary">Accedi</a>`;
-  for (const a of document.querySelectorAll(".tabs a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
+  for (const a of document.querySelectorAll(".tabs a, .top-nav a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
   const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder };
   $view.innerHTML = (views[route] ?? viewSets)(arg);
 }
@@ -262,7 +280,7 @@ document.addEventListener("click", async (ev) => {
   const cardId = +location.hash.split("/")[2];
   if (t.dataset.zoom) {
     const d = document.getElementById("zoom"), img = d.querySelector("img");
-    img.src = t.dataset.zoom; img.alt = t.getAttribute("aria-label"); d.showModal();
+    img.src = t.dataset.zoom; img.alt = t.getAttribute("aria-label"); d.showModal(); holoIdle();
   } else if (t.dataset.retry != null) { await reloadUserData(); render(); }
   else if (t.dataset.more != null) { state.shown += PAGE; render(); }
   else if (t.dataset.qty) changeQty(cardId, t.dataset.qty, +t.dataset.d);
@@ -321,5 +339,32 @@ window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); }
 load().then(() => { if (!location.hash) location.hash = "#/sets"; render(); })
   .catch((e) => { $view.innerHTML = `<p class="empty">Impossibile caricare i dati (${esc(e.message)}).</p>`; });
 
-// Tap anywhere on the enlarged card to close it (Esc also works natively).
-document.getElementById("zoom").addEventListener("click", (e) => e.currentTarget.close());
+// ---------- enlarged card with holo effect ----------
+// The card tilts and its rainbow sheen follows the finger/mouse; with no input it sways by itself.
+const zoom = document.getElementById("zoom"), holo = zoom.querySelector(".holo");
+let touching = false, raf = 0;
+function holoSet(x, y) { // x, y in 0..1 across the card
+  holo.style.setProperty("--mx", `${x * 100}%`);
+  holo.style.setProperty("--my", `${y * 100}%`);
+  holo.style.setProperty("--ry", `${(x - 0.5) * 24}deg`);
+  holo.style.setProperty("--rx", `${(0.5 - y) * 24}deg`);
+}
+function holoIdle() {
+  cancelAnimationFrame(raf);
+  const step = (t) => {
+    if (!zoom.open) return;
+    if (!touching) holoSet(0.5 + 0.35 * Math.sin(t / 1300), 0.5 + 0.3 * Math.cos(t / 1700));
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+holo.addEventListener("pointermove", (e) => {
+  touching = true;
+  const r = holo.getBoundingClientRect();
+  holoSet(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
+});
+holo.addEventListener("pointerleave", () => (touching = false));
+holo.addEventListener("pointerup", () => (touching = false));
+// Tap outside the card closes it (Esc also works natively).
+zoom.addEventListener("click", (e) => { if (!holo.contains(e.target)) zoom.close(); });
+zoom.addEventListener("close", () => cancelAnimationFrame(raf));
