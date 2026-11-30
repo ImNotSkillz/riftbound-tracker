@@ -4,7 +4,7 @@
 import { normalizeName, baseName, VARIANT_RANK } from "./tcg.mjs";
 
 const key = (name) => normalizeName(baseName(name));
-const MAX_ALTERNATIVES = 12;
+const MAX_ALTERNATIVES = 20;
 
 // One-to-one: an expansion goes to the set it overlaps most, only when the overlap covers at least
 // half of both the set's names and the expansion's names (promo expansions are reprints and fail this).
@@ -62,6 +62,12 @@ export function attachCardmarket(cards, target, cmSingles, cmPriceById) {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(c);
   }
+  if (target?.pool) {
+    // A brand-new set not yet on Cardmarket would otherwise grab promo reprints that share a name.
+    let inPool = 0;
+    for (const k of groups.keys()) if ((allByName.get(k) ?? []).some((p) => target.pool.has(p.idExpansion))) inPool++;
+    if (inPool < groups.size * 0.5) target = undefined;
+  }
   for (const [k, group] of groups) {
     const all = allByName.get(k) ?? [];
     const cmList = target?.exp != null ? all.filter((p) => p.idExpansion === target.exp)
@@ -77,7 +83,7 @@ export function attachCardmarket(cards, target, cmSingles, cmPriceById) {
                    : { id: null, ...prices(null), status: cmList.length && (ambiguous || tooFew) ? "check" : "none" };
       if (p && (tooFew || outOfRange(card, cm))) cm.status = "check";
       cm.alternatives = all.length > 1 || cm.status !== "ok"
-        ? all.slice(0, MAX_ALTERNATIVES).map((a) => {
+        ? [...cmList, ...all.filter((a) => !cmList.includes(a))].slice(0, MAX_ALTERNATIVES).map((a) => {
             const pg = prices(cmPriceById.get(a.idProduct));
             return { id: a.idProduct, idExpansion: a.idExpansion, trend: pg.trend, trendFoil: pg.trendFoil };
           })

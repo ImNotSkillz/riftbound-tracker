@@ -51,6 +51,11 @@ export function validate({ cards, sets }) {
   if (sets.length < 5) throw new Error(`Too few sets: ${sets.length}`);
   const ok = cards.filter((c) => c.cm.status === "ok").length;
   if (ok < cards.length * 0.5) throw new Error(`Only ${ok}/${cards.length} cards matched Cardmarket`);
+  // An empty or broken price file still matches products, so check that prices actually arrived.
+  const cmPriced = cards.filter((c) => c.cm.trend != null || c.cm.trendFoil != null).length;
+  if (cmPriced < cards.length * 0.5) throw new Error(`Only ${cmPriced}/${cards.length} cards have Cardmarket prices`);
+  const tcgPriced = cards.filter((c) => c.tcg?.normal?.market != null || c.tcg?.foil?.market != null).length;
+  if (tcgPriced < cards.length * 0.5) throw new Error(`Only ${tcgPriced}/${cards.length} cards have TCGplayer prices`);
 }
 
 async function main() {

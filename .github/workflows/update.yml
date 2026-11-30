@@ -30,6 +30,7 @@ jobs:
       - run: npm test
       - run: npm run build-data   # fails (and nothing is published) if a source is down or data looks wrong
       - name: Keep Supabase free project awake
+        continue-on-error: true   # never block price updates because of Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}

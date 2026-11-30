@@ -103,3 +103,22 @@ test("set without Cardmarket expansion gets status 'none' and null prices", () =
   assert.ok(alt.length >= 1);
   assert.ok(alt.every((a) => a.trend === null || typeof a.trend === "number"));
 });
+
+test("alternatives list the card's own expansion first, so the right one is never cut", () => {
+  const { fx, cards, prices, byId } = setup((fx) => {
+    for (let i = 1; i <= 25; i++) fx.cmSingles.push({ idProduct: i, name: "Jinx, Loose Cannon", idExpansion: 7000 });
+    return fx;
+  });
+  attachCardmarket(cards, { exp: 6286 }, fx.cmSingles, prices);
+  const ids = byId(653098).cm.alternatives.map((a) => a.id);
+  assert.deepEqual(ids.slice(0, 3), [847451, 847503, 847504]);
+});
+
+test("pool is not used for a set whose names are mostly not on Cardmarket (new set)", () => {
+  const { fx, prices } = setup();
+  const c = (id, name) => ({ id, setId: 1, name, number: `00${id}/9`, variant: "base", tcg: { normal: null, foil: { market: 50 } } });
+  const fresh = [c(1, "Jinx, Loose Cannon"), c(2, "Brand New A"), c(3, "Brand New B"), c(4, "Brand New C")];
+  attachCardmarket(fresh, { pool: new Set([6322]) }, fx.cmSingles, prices);
+  assert.equal(fresh[0].cm.status, "none");
+  assert.equal(fresh[0].cm.id, null);
+});

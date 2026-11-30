@@ -29,3 +29,17 @@ test("validate rejects data where no card matched Cardmarket", () => {
   const sets = Array.from({ length: 6 }, (_, i) => ({ id: i }));
   assert.throws(() => validate({ cards, sets }));
 });
+
+test("validate rejects data where matched cards have no prices (empty price file)", () => {
+  const cards = Array.from({ length: 1200 }, (_, i) => ({ id: i, cm: { status: "ok", trend: null, trendFoil: null },
+    tcg: { normal: { market: 1 }, foil: null } }));
+  const sets = Array.from({ length: 6 }, (_, i) => ({ id: i }));
+  assert.throws(() => validate({ cards, sets }), /Cardmarket prices/);
+});
+
+test("validate rejects data without TCGplayer prices", () => {
+  const cards = Array.from({ length: 1200 }, (_, i) => ({ id: i, cm: { status: "ok", trend: 1, trendFoil: null },
+    tcg: { normal: null, foil: null } }));
+  const sets = Array.from({ length: 6 }, (_, i) => ({ id: i }));
+  assert.throws(() => validate({ cards, sets }), /TCGplayer prices/);
+});

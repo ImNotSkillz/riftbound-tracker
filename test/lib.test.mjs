@@ -70,3 +70,13 @@ test("checkBackup accepts a valid backup and rejects malformed ones", async () =
   assert.throws(() => checkBackup({ ...good, binders: [{ name: " ", cards: [] }] }));
   assert.throws(() => checkBackup({ ...good, binders: [{ name: "x", cards: [{ card_id: 5, foil: "no", qty: 1 }] }] }));
 });
+
+test("checkBackup returns only known fields and rejects duplicates and long names", async () => {
+  const { checkBackup } = await import("../site/lib.js");
+  const base = { app: "riftbound-tracker", version: 1, overrides: [], binders: [] };
+  const clean = checkBackup({ ...base, collection: [{ card_id: 5, qty: 1, qty_foil: 0, note: "x", user_id: "u" }] });
+  assert.deepEqual(clean.collection, [{ card_id: 5, qty: 1, qty_foil: 0 }]);
+  assert.throws(() => checkBackup({ ...base, collection: [{ card_id: 5, qty: 1, qty_foil: 0 }, { card_id: 5, qty: 2, qty_foil: 0 }] }));
+  assert.throws(() => checkBackup({ ...base, collection: [], binders: [{ name: "x".repeat(101), cards: [] }] }));
+  assert.throws(() => checkBackup({ ...base, collection: [], binders: [{ name: "x", cards: [{ card_id: 1, foil: false, qty: 1 }, { card_id: 1, foil: false, qty: 2 }] }] }));
+});

@@ -64,8 +64,8 @@ export async function exportAll() {
 }
 
 // Replaces everything. The file is fully validated before anything is deleted.
-export async function importAll(o) {
-  checkBackup(o);
+export async function importAll(raw) {
+  const o = checkBackup(raw);
   ok(await sb.from("collection").delete().gte("card_id", 0));
   ok(await sb.from("cm_override").delete().gte("card_id", 0));
   ok(await sb.from("binders").delete().not("id", "is", null));
@@ -73,7 +73,7 @@ export async function importAll(o) {
   for (let i = 0; i < rows.length; i += 500) ok(await sb.from("collection").insert(rows.slice(i, i + 500)));
   if (o.overrides.length) ok(await sb.from("cm_override").insert(o.overrides));
   for (const b of o.binders) {
-    const [created] = ok(await sb.from("binders").insert({ name: b.name.trim() }).select("id"));
+    const [created] = ok(await sb.from("binders").insert({ name: b.name }).select("id"));
     if (b.cards.length) ok(await sb.from("binder_cards").insert(b.cards.map((c) => ({ ...c, binder_id: created.id }))));
   }
 }

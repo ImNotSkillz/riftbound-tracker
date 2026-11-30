@@ -2,7 +2,9 @@ import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, s
 import { SUPABASE_URL } from "./config.js";
 
 // db.js is loaded only when Supabase is configured, so the catalog works without it.
-const db = SUPABASE_URL ? await import("./db.js") : null;
+// If esm.sh or Supabase is unreachable the catalog must still work, so failures fall back to no db.
+let db = null;
+if (SUPABASE_URL) try { db = await import("./db.js"); } catch (e) { console.error(e); }
 
 const $view = document.getElementById("view");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -12,7 +14,7 @@ const PAGE = 150;
 
 const state = {
   sets: [], cards: [], products: [], report: null, cardsById: new Map(), expName: new Map(),
-  coll: new Map(), overrides: new Map(), binders: [], session: null,
+  coll: new Map(), overrides: new Map(), binders: [], session: null, userReady: false,
   setId: localStorage.getItem("set") ?? null,
   f: { q: "", rarity: "", type: "", domain: "", variant: "", owned: "", sort: "number" }, shown: PAGE,
 };
@@ -32,14 +34,15 @@ async function load() {
   if (state.setId && state.setId !== "all") state.setId = +state.setId;
   document.getElementById("updated").textContent = "Prezzi del " + new Date(state.report.generatedAt).toLocaleDateString("it-IT");
   if (db) {
-    state.session = await db.getSession();
+    try { state.session = await db.getSession(); } catch (e) { toast("Accesso non verificato: " + e.message); }
     if (state.session) await reloadUserData();
   }
 }
 
 async function reloadUserData() {
-  try { Object.assign(state, await db.loadAll()); }
-  catch (e) { toast("Errore nel caricare la collezione: " + e.message); }
+  // Until a load succeeds, editing is disabled: saving from an empty local copy would overwrite real quantities.
+  try { Object.assign(state, await db.loadAll()); state.userReady = true; }
+  catch (e) { state.userReady = false; toast("Errore nel caricare la collezione: " + e.message); }
 }
 
 const setLabel = () => state.setId === "all" ? "Tutte le espansioni" : state.sets.find((s) => s.id === state.setId)?.name ?? "Scegli espansione";
@@ -111,10 +114,10 @@ function viewCard(id) {
       <h1>${esc(c.name)}</h1>
       <div class="meta">${esc(set?.name)} · #${esc(c.number)} · ${esc(c.rarity)} · ${esc(c.type)} · ${esc(c.domain.join(", "))} · ${VARIANT_LABEL[c.variant]}</div>
       ${c.text ? `<p class="text">${esc(c.text)}</p>` : ""}
-      ${db ? (state.session ? `<h2>Nella mia collezione</h2>${counter("qty", "Normale")}${counter("qty_foil", "Foil")}
+      ${db ? (state.session ? (!state.userReady ? notReady() : `<h2>Nella mia collezione</h2>${counter("qty", "Normale")}${counter("qty_foil", "Foil")}
         <p class="meta">Valore: ${formatEur(copyValue(c, q.qty, q.qty_foil, state.overrides))}</p>
         ${state.binders.length ? `<div class="row"><select id="binderSel" aria-label="Raccoglitore">${state.binders.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
-          <label><input type="checkbox" id="binderFoil"> foil</label><button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}`
+          <label><input type="checkbox" id="binderFoil"> foil</label><button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}`)
         : `<p class="meta"><a href="#/collection">Accedi</a> per aggiungerla alla collezione.</p>`) : ""}
       <h2>Prezzi</h2><div class="prices">
         <div class="pbox"><h3>Cardmarket ${cmFlag(cm)}</h3>
@@ -130,11 +133,11 @@ function viewCard(id) {
           <p><a class="btn" href="${esc(c.tcgUrl)}" target="_blank" rel="noopener">Compra su TCGplayer</a></p></div>
       </div>
       ${c.cm.alternatives.length ? `<h2>Versione Cardmarket sbagliata?</h2>
-        <p class="meta">Prodotti Cardmarket con lo stesso nome: confronta i prezzi con quelli che vedi su Cardmarket e scegli quello giusto${db && state.session ? "" : " (serve l'accesso)"}.</p>
+        <p class="meta">Prodotti Cardmarket con lo stesso nome: confronta i prezzi con quelli che vedi su Cardmarket e scegli quello giusto${db && state.session && state.userReady ? "" : " (serve l'accesso)"}.</p>
         <div class="alts">${c.cm.alternatives.map((a) => `<div class="alt ${a.id === cm.id ? "on" : ""}">
           <span>${esc(state.expName.get(a.idExpansion) ?? "Promo/altro")} <small class="meta">#${a.id}</small><br>
           <small>${formatEur(a.trend)} · foil ${formatEur(a.trendFoil)}</small></span>
-          ${db && state.session ? (a.id === cm.id ? `<small>in uso</small>` : `<button class="btn" data-override="${a.id}">Usa questa</button>`) : ""}</div>`).join("")}
+          ${db && state.session && state.userReady ? (a.id === cm.id ? `<small>in uso</small>` : `<button class="btn" data-override="${a.id}">Usa questa</button>`) : ""}</div>`).join("")}
           ${state.overrides.has(c.id) ? `<button class="btn" data-override="">Torna alla scelta automatica</button>` : ""}</div>` : ""}
     </div></div>`;
 }
@@ -161,8 +164,11 @@ function viewLogin() {
     <button class="btn primary">Entra</button></form>`;
 }
 
+const notReady = () => `<p class="empty">La collezione non è stata caricata, quindi le modifiche sono bloccate per non sovrascrivere i dati.<br><br><button class="btn primary" data-retry>Riprova</button></p>`;
+
 function viewCollection() {
   if (!db || !state.session) return viewLogin();
+  if (!state.userReady) return notReady();
   const rows = collectionRows(state.coll, state.cardsById)
     .filter((r) => !r.card || state.setId == null || state.setId === "all" || r.card.setId === state.setId);
   const val = (r) => (r.card ? copyValue(r.card, r.qty, r.qty_foil, state.overrides) : 0);
@@ -189,6 +195,7 @@ function binderValue(b) {
 
 function viewBinders() {
   if (!db || !state.session) return viewLogin();
+  if (!state.userReady) return notReady();
   return `<h1>Raccoglitori</h1>
     <form class="row" id="newBinder"><input class="search" style="flex:1" name="name" placeholder="Nome nuovo raccoglitore" required aria-label="Nome raccoglitore"><button class="btn primary">Crea</button></form>
     <div class="list" style="margin-top:12px">${state.binders.map((b) => `<a class="item" href="#/binder/${b.id}"><span></span>
@@ -198,6 +205,7 @@ function viewBinders() {
 
 function viewBinder(id) {
   if (!db || !state.session) return viewLogin();
+  if (!state.userReady) return notReady();
   const b = state.binders.find((x) => x.id === id);
   if (!b) return `<p class="empty">Raccoglitore non trovato.</p>`;
   return `<h1>${esc(b.name)}</h1><div class="stat"><div><b>${formatEur(binderValue(b))}</b><small>valore</small></div></div>
@@ -236,10 +244,11 @@ async function run(fn) {
 }
 
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
+  const t = ev.target.closest("[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
   if (!t) return;
   const cardId = +location.hash.split("/")[2];
-  if (t.dataset.more != null) { state.shown += PAGE; render(); }
+  if (t.dataset.retry != null) { await reloadUserData(); render(); }
+  else if (t.dataset.more != null) { state.shown += PAGE; render(); }
   else if (t.dataset.qty) changeQty(cardId, t.dataset.qty, +t.dataset.d);
   else if (t.dataset.override != null) run(() => db.setOverride(cardId, t.dataset.override ? +t.dataset.override : null));
   else if (t.dataset.addbinder != null) {
@@ -258,7 +267,7 @@ document.addEventListener("click", async (ev) => {
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `riftbound-backup-${new Date().toISOString().slice(0, 10)}.json` });
       a.click(); URL.revokeObjectURL(a.href);
     } catch (e) { toast("Errore: " + e.message); }
-  } else if (t.dataset.logout != null) { await db.signOut(); state.session = null; state.coll = new Map(); state.overrides = new Map(); state.binders = []; render(); }
+  } else if (t.dataset.logout != null) { await db.signOut(); state.session = null; state.userReady = false; state.coll = new Map(); state.overrides = new Map(); state.binders = []; render(); }
 });
 
 document.addEventListener("input", (ev) => {

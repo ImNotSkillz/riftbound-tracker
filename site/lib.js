@@ -49,14 +49,24 @@ export function collectionRows(coll, cardsById) {
 }
 
 const isInt = (v, min) => Number.isInteger(v) && v >= min;
+// Validates a backup and returns it with only known fields, so the import can't fail after deleting.
 export function checkBackup(o) {
   const bad = (m) => { throw new Error("file di backup non valido: " + m); };
+  const unique = (list, key, m) => { const s = new Set(list.map(key)); if (s.size !== list.length) bad(m + " duplicate"); };
   if (o?.app !== "riftbound-tracker" || o.version !== 1) bad("formato sconosciuto");
   if (!Array.isArray(o.collection) || !Array.isArray(o.overrides) || !Array.isArray(o.binders)) bad("sezioni mancanti");
   for (const r of o.collection) if (!isInt(r.card_id, 1) || !isInt(r.qty, 0) || !isInt(r.qty_foil, 0)) bad("collezione");
   for (const r of o.overrides) if (!isInt(r.card_id, 1) || !isInt(r.cm_id, 1)) bad("correzioni");
+  unique(o.collection, (r) => r.card_id, "carte");
+  unique(o.overrides, (r) => r.card_id, "correzioni");
   for (const b of o.binders) {
-    if (typeof b.name !== "string" || !b.name.trim() || !Array.isArray(b.cards)) bad("raccoglitori");
+    if (typeof b.name !== "string" || !b.name.trim() || b.name.trim().length > 100 || !Array.isArray(b.cards)) bad("raccoglitori");
     for (const c of b.cards) if (!isInt(c.card_id, 1) || typeof c.foil !== "boolean" || !isInt(c.qty, 1)) bad("carte dei raccoglitori");
+    unique(b.cards, (c) => c.card_id + ":" + c.foil, "carte nel raccoglitore");
   }
+  return {
+    collection: o.collection.map(({ card_id, qty, qty_foil }) => ({ card_id, qty, qty_foil })),
+    overrides: o.overrides.map(({ card_id, cm_id }) => ({ card_id, cm_id })),
+    binders: o.binders.map((b) => ({ name: b.name.trim(), cards: b.cards.map(({ card_id, foil, qty }) => ({ card_id, foil, qty })) })),
+  };
 }
