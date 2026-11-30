@@ -35,9 +35,9 @@ h2 { font-size: 22px; font-weight: 700; margin: 30px 0 12px; }
 .updated { color: var(--muted); font-size: 12px; }
 .acct { text-decoration: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); }
 main { padding: 18px 16px 100px; max-width: 1200px; margin: 0 auto; }
-.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr); z-index: 20;
   background: rgba(14,20,33,.92); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-.tabs a { text-align: center; padding: 10px 4px 12px; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 600; display: grid; gap: 2px; justify-items: center; }
+.tabs a { text-align: center; padding: 10px 2px 12px; text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 600; display: grid; gap: 2px; justify-items: center; }
 .tabs a i { font-style: normal; font-size: 19px; line-height: 1; }
 .tabs a.on { color: var(--accent2); }
 @media (min-width: 900px) {

@@ -89,3 +89,23 @@ test("finishes offers only the printings that exist for a card", async () => {
   assert.deepEqual(finishes(t({ market: 1 }, { market: 2 })), ["qty", "qty_foil"]);
   assert.deepEqual(finishes(t(null, null)), ["qty", "qty_foil"]); // unknown: offer both
 });
+
+test("binderAvailable: copies owned minus copies already placed in any binder, per finish", async () => {
+  const { binderAvailable } = await import("../site/lib.js");
+  const coll = new Map([[7, { qty: 2, qty_foil: 1 }]]);
+  const binders = [{ cards: [{ card_id: 7, foil: false, qty: 1 }] }, { cards: [{ card_id: 7, foil: false, qty: 1 }, { card_id: 7, foil: true, qty: 1 }] }];
+  assert.equal(binderAvailable(7, false, coll, binders), 0);
+  assert.equal(binderAvailable(7, true, coll, binders), 0);
+  assert.equal(binderAvailable(7, false, coll, [{ cards: [] }]), 2);
+  assert.equal(binderAvailable(8, false, coll, binders), 0); // not owned
+  assert.equal(binderAvailable(7, false, new Map([[7, { qty: 1, qty_foil: 0 }]]), binders), 0); // never negative
+});
+
+test("checkBackup keeps the wishlist and accepts older backups without one", async () => {
+  const { checkBackup } = await import("../site/lib.js");
+  const base = { app: "riftbound-tracker", version: 1, collection: [], overrides: [], binders: [] };
+  assert.deepEqual(checkBackup(base).wishlist, []);
+  assert.deepEqual(checkBackup({ ...base, wishlist: [{ card_id: 4, x: 1 }] }).wishlist, [{ card_id: 4 }]);
+  assert.throws(() => checkBackup({ ...base, wishlist: [{ card_id: 4 }, { card_id: 4 }] }));
+  assert.throws(() => checkBackup({ ...base, wishlist: [{ card_id: "a" }] }));
+});

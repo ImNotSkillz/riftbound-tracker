@@ -21,17 +21,20 @@ export async function signIn(email, password) { return ok(await sb.auth.signInWi
 export async function signOut() { ok(await sb.auth.signOut()); }
 
 export async function loadAll() {
-  const [coll, ov, binders, bc] = await Promise.all([
+  const [coll, ov, binders, bc, wish] = await Promise.all([
     selectAll("collection", "card_id,qty,qty_foil"),
     selectAll("cm_override", "card_id,cm_id"),
     selectAll("binders", "id,name,created_at"),
     selectAll("binder_cards", "binder_id,card_id,foil,qty"),
+    // Until the wishlist table is created on Supabase, don't block the collection: treat it as empty.
+    selectAll("wishlist", "card_id,added_at").catch(() => []),
   ]);
   return {
     coll: new Map(coll.map((r) => [r.card_id, { qty: r.qty, qty_foil: r.qty_foil }])),
     overrides: new Map(ov.map((r) => [r.card_id, r.cm_id])),
     binders: binders.sort((a, b) => a.name.localeCompare(b.name))
       .map((b) => ({ ...b, cards: bc.filter((x) => x.binder_id === b.id) })),
+    wishlist: new Map(wish.map((r) => [r.card_id, r.added_at])),
   };
 }
 
@@ -53,13 +56,19 @@ export async function setBinderCard(binderId, cardId, foil, qty) {
   else ok(await sb.from("binder_cards").upsert({ binder_id: binderId, card_id: cardId, foil, qty }));
 }
 
+export async function setWish(cardId, on) {
+  if (on) ok(await sb.from("wishlist").upsert({ card_id: cardId }));
+  else ok(await sb.from("wishlist").delete().eq("card_id", cardId));
+}
+
 export async function exportAll() {
-  const { coll, overrides, binders } = await loadAll();
+  const { coll, overrides, binders, wishlist } = await loadAll();
   return {
     app: "riftbound-tracker", version: 1, exportedAt: new Date().toISOString(),
     collection: [...coll].map(([card_id, e]) => ({ card_id, ...e })),
     overrides: [...overrides].map(([card_id, cm_id]) => ({ card_id, cm_id })),
     binders: binders.map((b) => ({ name: b.name, cards: b.cards.map(({ card_id, foil, qty }) => ({ card_id, foil, qty })) })),
+    wishlist: [...wishlist.keys()].map((card_id) => ({ card_id })),
   };
 }
 
@@ -69,9 +78,11 @@ export async function importAll(raw) {
   ok(await sb.from("collection").delete().gte("card_id", 0));
   ok(await sb.from("cm_override").delete().gte("card_id", 0));
   ok(await sb.from("binders").delete().not("id", "is", null));
+  ok(await sb.from("wishlist").delete().gte("card_id", 0));
   const rows = o.collection.filter((r) => r.qty || r.qty_foil);
   for (let i = 0; i < rows.length; i += 500) ok(await sb.from("collection").insert(rows.slice(i, i + 500)));
   if (o.overrides.length) ok(await sb.from("cm_override").insert(o.overrides));
+  if (o.wishlist.length) ok(await sb.from("wishlist").insert(o.wishlist));
   for (const b of o.binders) {
     const [created] = ok(await sb.from("binders").insert({ name: b.name }).select("id"));
     if (b.cards.length) ok(await sb.from("binder_cards").insert(b.cards.map((c) => ({ ...c, binder_id: created.id }))));

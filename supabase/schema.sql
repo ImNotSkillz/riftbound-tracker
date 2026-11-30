@@ -57,3 +57,16 @@ create policy own_override on cm_override for all to authenticated
 grant select, insert, update, delete on collection, binders, binder_cards, cm_override to authenticated;
 -- The daily GitHub job pings binders with the public key to keep the free project awake; RLS returns no rows to anon.
 grant select on binders to anon;
+
+-- Wishlist: cards the user wants (not necessarily owned).
+create table if not exists wishlist (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  card_id bigint not null,
+  added_at timestamptz not null default now(),
+  primary key (user_id, card_id)
+);
+alter table wishlist enable row level security;
+drop policy if exists own_wishlist on wishlist;
+create policy own_wishlist on wishlist for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, delete on wishlist to authenticated;

@@ -1,5 +1,5 @@
 // "?v=__V__" is replaced with the commit id at deploy, so phones never run stale cached files.
-import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows, finishes } from "./lib.js?v=__V__";
+import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows, finishes, binderAvailable } from "./lib.js?v=__V__";
 import { SUPABASE_URL } from "./config.js?v=__V__";
 
 // db.js is loaded only when Supabase is configured, so the catalog works without it.
@@ -15,7 +15,7 @@ const PAGE = 150;
 
 const state = {
   sets: [], cards: [], products: [], report: null, cardsById: new Map(), expName: new Map(),
-  coll: new Map(), overrides: new Map(), binders: [], session: null, userReady: false,
+  coll: new Map(), overrides: new Map(), binders: [], wishlist: new Map(), session: null, userReady: false,
   setId: localStorage.getItem("set") ?? null,
   f: { q: "", rarity: "", type: "", domain: "", variant: "", owned: "", sort: "number" }, shown: PAGE,
 };
@@ -144,8 +144,8 @@ function viewCard(id) {
       ${c.text ? `<p class="text">${esc(c.text)}</p>` : ""}
       ${db ? (state.session ? (!state.userReady ? notReady() : `<div class="panel mine"><h3>Nella mia collezione</h3>${myCounters(c, q, counter)}
         <p class="meta">Valore: <b style="color:var(--text)">${formatEur(copyValue(c, q.qty, q.qty_foil, state.overrides))}</b></p>
-        ${state.binders.length ? `<div class="row"><select class="search" style="width:auto" id="binderSel" aria-label="Raccoglitore">${state.binders.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
-          ${finishes(c).length > 1 ? `<label><input type="checkbox" id="binderFoil"> foil</label>` : ""}<button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>` : ""}</div>`)
+        ${binderAdder(c, q)}
+        <p style="margin:12px 0 0"><button class="btn ${state.wishlist.has(c.id) ? "primary" : ""}" data-wish>${state.wishlist.has(c.id) ? "♥ Nella wishlist" : "♡ Aggiungi alla wishlist"}</button></p></div>`)
         : `<div class="panel mine"><a class="btn primary" href="#/collection">Accedi</a> <span class="meta">per aggiungerla alla collezione</span></div>`) : ""}
       <div class="prices">
         <div class="panel pbox"><h3>Cardmarket ${cmFlag(cm)}</h3>
@@ -180,6 +180,38 @@ function myCounters(c, q, counter) {
   const other = fin[0] === "qty" ? "qty_foil" : "qty";
   return counter(fin[0], fin[0] === "qty_foil" ? "Copie (esiste solo foil)" : "Copie")
     + (q[other] ? counter(other, other === "qty_foil" ? "Foil" : "Normale") : "");
+}
+
+// Binders hold only copies you own: the finish choice lists owned finishes with how many are still free.
+function binderAdder(c, q) {
+  if (!q.qty && !q.qty_foil) return `<p class="meta">Aggiungila alla collezione per poterla mettere in un raccoglitore.</p>`;
+  if (!state.binders.length) return `<p class="meta"><a href="#/binders">Crea un raccoglitore</a> per sistemarci questa carta.</p>`;
+  const owned = [[false, q.qty, "normale"], [true, q.qty_foil, "foil"]].filter(([, n]) => n > 0)
+    .map(([foil, , label]) => ({ foil, label, free: binderAvailable(c.id, foil, state.coll, state.binders) }));
+  const free = owned.reduce((s, o) => s + o.free, 0);
+  if (!free) return `<p class="meta">Tutte le copie che possiedi sono già in un raccoglitore.</p>`;
+  return `<div class="row"><select class="search" style="width:auto" id="binderSel" aria-label="Raccoglitore">${state.binders.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+    ${owned.length > 1 ? `<select class="search" style="width:auto" id="binderFoil" aria-label="Versione">${owned.map((o) => `<option value="${o.foil}" ${o.free ? "" : "disabled"}>${o.label} (${o.free} libere)</option>`).join("")}</select>`
+      : `<input type="hidden" id="binderFoil" value="${owned[0].foil}"><span class="meta">${owned[0].free} ${owned[0].free === 1 ? "copia libera" : "copie libere"}</span>`}
+    <button class="btn" data-addbinder>Aggiungi al raccoglitore</button></div>`;
+}
+
+function viewWishlist() {
+  if (!db || !state.session) return viewLogin();
+  if (!state.userReady) return notReady();
+  const items = [...state.wishlist].sort((a, b) => String(b[1]).localeCompare(String(a[1])))
+    .map(([id]) => ({ id, c: state.cardsById.get(id), have: qtyOf(id).qty + qtyOf(id).qty_foil > 0 }));
+  const missing = items.filter((x) => x.c && !x.have);
+  const cost = missing.reduce((s, x) => s + (mainEur(x.c) ?? 0), 0);
+  return `<h1>Wishlist</h1><p class="lead">Le carte che vuoi. Aggiungile dalla loro scheda con ♡.</p>
+    <div class="stat"><div><b>${items.length}</b><small>carte desiderate</small></div><div><b>${missing.length}</b><small>ancora da prendere</small></div>
+      <div><b>${formatEur(cost)}</b><small>costo stimato (trend Cardmarket)</small></div></div>
+    <div class="binder-grid">${items.map(({ id, c, have }) => `<div class="bcard"><a class="tile ${have ? "" : "missing-not"}" href="#/card/${id}">${c ? cardImg(c, true) : `<div class="noimg">Carta non trovata (#${id})</div>`}
+        ${have ? `<span class="own">✓ Ce l'hai</span>` : ""}</a>
+      <div class="bmeta"><b>${esc(c?.name ?? "")}</b><span>${c ? formatEur(mainEur(c)) : "—"}</span></div>
+      <div class="row">${c ? `<a class="btn small primary" href="${CM_SEARCH(c.baseName)}" target="_blank" rel="noopener">Compra ↗</a>` : ""}
+        <button class="btn small" data-unwish="${id}">Rimuovi</button></div></div>`).join("")
+      || `<p class="empty">La wishlist è vuota. Apri una carta e premi "♡ Aggiungi alla wishlist".</p>`}</div>`;
 }
 
 function viewProducts() {
@@ -239,7 +271,7 @@ function viewProfile() {
     <div class="stat"><div><b>${formatEur(total)}</b><small>valore collezione</small></div>
       <div><b>${p.owned}</b><small>carte diverse su ${p.total}</small></div>
       <div><b>${rows.reduce((s, r) => s + r.qty + r.qty_foil, 0)}</b><small>copie totali</small></div>
-      <div><b>${state.binders.length}</b><small>raccoglitori</small></div></div>
+      <div><b>${state.binders.length}</b><small>raccoglitori</small></div><div><b>${state.wishlist.size}</b><small>in wishlist</small></div></div>
     <h2>Backup</h2><p class="meta">Scarica ogni tanto una copia della collezione e dei raccoglitori. "Importa" sostituisce tutto con il file scelto.</p>
     <div class="row"><button class="btn" data-export>Esporta</button>
       <label class="btn">Importa<input type="file" accept="application/json" data-import hidden></label></div>
@@ -290,7 +322,7 @@ function render() {
     ? `<a href="#/profile" class="acct" aria-label="Profilo">👤</a>` : `<a href="#/profile" class="btn small primary">Accedi</a>`;
   document.getElementById("menu").open = false;
   for (const a of document.querySelectorAll(".tabs a, .top-nav a")) a.classList.toggle("on", a.dataset.tab === route || (route === "card" && a.dataset.tab === "cards") || (route === "binder" && a.dataset.tab === "binders"));
-  const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder, profile: viewProfile };
+  const views = { sets: viewSets, cards: viewCards, card: viewCard, products: viewProducts, collection: viewCollection, binders: viewBinders, binder: viewBinder, profile: viewProfile, wishlist: viewWishlist };
   $view.innerHTML = (views[route] ?? viewSets)(arg);
 }
 
@@ -307,7 +339,7 @@ async function run(fn) {
 }
 
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-zoom],[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
+  const t = ev.target.closest("[data-wish],[data-unwish],[data-zoom],[data-retry],[data-more],[data-qty],[data-override],[data-addbinder],[data-bq],[data-rename],[data-delbinder],[data-export],[data-logout]");
   if (!t) return;
   const cardId = +location.hash.split("/")[2];
   if (t.dataset.zoom) {
@@ -318,15 +350,18 @@ document.addEventListener("click", async (ev) => {
   else if (t.dataset.qty) changeQty(cardId, t.dataset.qty, +t.dataset.d);
   else if (t.dataset.override != null) run(() => db.setOverride(cardId, t.dataset.override ? +t.dataset.override : null));
   else if (t.dataset.addbinder != null) {
-    const fin = finishes(state.cardsById.get(cardId));
-    const bid = document.getElementById("binderSel").value, foil = fin.length > 1 ? document.getElementById("binderFoil").checked : fin[0] === "qty_foil";
+    const bid = document.getElementById("binderSel").value, foil = document.getElementById("binderFoil").value === "true";
+    if (!binderAvailable(cardId, foil, state.coll, state.binders)) return toast("Non hai altre copie libere di questa versione");
     const cur = state.binders.find((b) => b.id === bid)?.cards.find((x) => x.card_id === cardId && x.foil === foil)?.qty ?? 0;
     run(() => db.setBinderCard(bid, cardId, foil, cur + 1)).then(() => toast("Aggiunta al raccoglitore"));
   } else if (t.dataset.bq) {
-    const bid = location.hash.split("/")[2], foil = t.dataset.foil === "true", id = +t.dataset.bq;
+    const bid = location.hash.split("/")[2], foil = t.dataset.foil === "true", id = +t.dataset.bq, d = +t.dataset.d;
+    if (d > 0 && !binderAvailable(id, foil, state.coll, state.binders)) return toast("Non hai altre copie libere: aggiungile prima alla collezione");
     const cur = state.binders.find((b) => b.id === bid).cards.find((x) => x.card_id === id && x.foil === foil).qty;
-    run(() => db.setBinderCard(bid, id, foil, Math.max(0, cur + +t.dataset.d)));
-  } else if (t.dataset.rename) { const n = prompt("Nuovo nome"); if (n?.trim()) run(() => db.renameBinder(t.dataset.rename, n.trim())); }
+    run(() => db.setBinderCard(bid, id, foil, Math.max(0, cur + d)));
+  } else if (t.dataset.wish != null) run(() => db.setWish(cardId, !state.wishlist.has(cardId)));
+  else if (t.dataset.unwish) run(() => db.setWish(+t.dataset.unwish, false));
+  else if (t.dataset.rename) { const n = prompt("Nuovo nome"); if (n?.trim()) run(() => db.renameBinder(t.dataset.rename, n.trim())); }
   else if (t.dataset.delbinder) { if (confirm("Eliminare il raccoglitore? Le carte nella collezione non vengono toccate.")) run(() => db.deleteBinder(t.dataset.delbinder)).then(() => (location.hash = "#/binders")); }
   else if (t.dataset.export != null) {
     try {
@@ -334,7 +369,7 @@ document.addEventListener("click", async (ev) => {
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `riftbound-backup-${new Date().toISOString().slice(0, 10)}.json` });
       a.click(); URL.revokeObjectURL(a.href);
     } catch (e) { toast("Errore: " + e.message); }
-  } else if (t.dataset.logout != null) { await db.signOut(); state.session = null; state.userReady = false; state.coll = new Map(); state.overrides = new Map(); state.binders = []; render(); }
+  } else if (t.dataset.logout != null) { await db.signOut(); state.session = null; state.userReady = false; state.coll = new Map(); state.overrides = new Map(); state.binders = []; state.wishlist = new Map(); render(); }
 });
 
 document.addEventListener("input", (ev) => {

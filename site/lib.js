@@ -59,6 +59,10 @@ export function checkBackup(o) {
   for (const r of o.overrides) if (!isInt(r.card_id, 1) || !isInt(r.cm_id, 1)) bad("correzioni");
   unique(o.collection, (r) => r.card_id, "carte");
   unique(o.overrides, (r) => r.card_id, "correzioni");
+  const wishlist = o.wishlist ?? []; // older backups have no wishlist
+  if (!Array.isArray(wishlist)) bad("wishlist");
+  for (const r of wishlist) if (!isInt(r.card_id, 1)) bad("wishlist");
+  unique(wishlist, (r) => r.card_id, "wishlist");
   for (const b of o.binders) {
     if (typeof b.name !== "string" || !b.name.trim() || b.name.trim().length > 100 || !Array.isArray(b.cards)) bad("raccoglitori");
     for (const c of b.cards) if (!isInt(c.card_id, 1) || typeof c.foil !== "boolean" || !isInt(c.qty, 1)) bad("carte dei raccoglitori");
@@ -68,7 +72,15 @@ export function checkBackup(o) {
     collection: o.collection.map(({ card_id, qty, qty_foil }) => ({ card_id, qty, qty_foil })),
     overrides: o.overrides.map(({ card_id, cm_id }) => ({ card_id, cm_id })),
     binders: o.binders.map((b) => ({ name: b.name.trim(), cards: b.cards.map(({ card_id, foil, qty }) => ({ card_id, foil, qty })) })),
+    wishlist: wishlist.map(({ card_id }) => ({ card_id })),
   };
+}
+
+// A physical copy sits in one binder only: owned copies of that finish minus those already placed in any binder.
+export function binderAvailable(cardId, foil, coll, binders) {
+  const e = coll.get(cardId), owned = e ? (foil ? e.qty_foil : e.qty) : 0;
+  const placed = binders.reduce((s, b) => s + b.cards.filter((x) => x.card_id === cardId && x.foil === foil).reduce((t, x) => t + x.qty, 0), 0);
+  return Math.max(0, owned - placed);
 }
 
 // Which copies can exist: TCGplayer lists a Normal and/or Foil printing; with no data, offer both.
