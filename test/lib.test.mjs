@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { formatEur, formatUsd, effectiveCm, copyValue, filterCards, sortCards, setProgress, collectionRows } from "../site/lib.js";
+
+const card = (id, cm = {}, extra = {}) => ({
+  id, setId: 1, name: `Card ${id}`, number: `00${id}/298`, rarity: "Rare", type: "Unit", domain: ["Fury"], variant: "base",
+  tcg: { normal: null, foil: { market: 3 } },
+  cm: { id: 100 + id, trend: null, trendFoil: null, status: "ok", alternatives: [], ...cm }, ...extra,
+});
+const none = new Map();
+
+test("formatEur shows a dash for missing prices", () => {
+  assert.equal(formatEur(null), "—");
+  assert.equal(formatUsd(null), "—");
+  assert.match(formatEur(2.5), /2,50/);
+});
+
+test("copyValue never returns NaN on missing prices", () => {
+  assert.equal(copyValue(card(1), 3, 2, none), 0);
+});
+
+test("copyValue uses trend for normal and trendFoil for foil copies", () => {
+  assert.equal(copyValue(card(1, { trend: 2, trendFoil: 5 }), 1, 2, none), 12);
+  assert.equal(copyValue(card(1, { trend: 2, trendFoil: null }), 0, 2, none), 4);
+});
+
+test("an override takes prices from the chosen Cardmarket alternative", () => {
+  const c = card(1, { trend: 2, status: "check", alternatives: [{ id: 555, idExpansion: 9, trend: 40, trendFoil: 50 }] });
+  const ov = new Map([[1, 555]]);
+  assert.equal(effectiveCm(c, ov).trend, 40);
+  assert.equal(effectiveCm(c, ov).status, "ok");
+  assert.equal(copyValue(c, 1, 1, ov), 90);
+  assert.equal(effectiveCm(c, none).trend, 2);
+});
+
+test("setProgress counts a foil-only copy as owned", () => {
+  const cards = [card(1), card(2), card(3, {}, { setId: 2 })];
+  const coll = new Map([[1, { qty: 0, qty_foil: 1 }]]);
+  assert.deepEqual(setProgress(cards, 1, coll), { owned: 1, total: 2, pct: 50 });
+  assert.equal(setProgress(cards, "all", coll).total, 3);
+});
+
+test("collectionRows keeps cards missing from the catalog", () => {
+  const rows = collectionRows(new Map([[999, { qty: 2, qty_foil: 1 }]]), new Map());
+  assert.deepEqual(rows, [{ card: null, cardId: 999, qty: 2, qty_foil: 1 }]);
+});
+
+test("filterCards filters by set, text, rarity, variant and ownership", () => {
+  const cards = [card(1), card(2, {}, { name: "Jinx, Rebel", variant: "alt" }), card(3, {}, { setId: 2 })];
+  const coll = new Map([[1, { qty: 1, qty_foil: 0 }]]);
+  assert.deepEqual(filterCards(cards, { setId: 1, owned: "no" }, coll).map((c) => c.id), [2]);
+  assert.deepEqual(filterCards(cards, { q: "jinx" }, coll).map((c) => c.id), [2]);
+  assert.deepEqual(filterCards(cards, { variant: "alt" }, coll).map((c) => c.id), [2]);
+  assert.deepEqual(filterCards(cards, { setId: "all", owned: "yes" }, coll).map((c) => c.id), [1]);
+});
+
+test("sortCards by price puts most expensive first and missing prices last", () => {
+  const cards = [card(1, { trend: 1 }), card(2), card(3, { trend: 9 })];
+  assert.deepEqual(sortCards(cards, "price").map((c) => c.id), [3, 1, 2]);
+  assert.deepEqual(sortCards(cards, "number").map((c) => c.id), [1, 2, 3]);
+});
